@@ -5,18 +5,18 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 
 | スクリプト | 内容 | 状態 |
 |---|---|---|
-| [Rename-KittingComputer.ps1](Rename-KittingComputer.ps1) | PC名を変更(ドメイン参加中のPCにも対応) | **未検証** |
+| [Rename-KittingComputer.ps1](Rename-KittingComputer.ps1) | PC名を変更(ドメイン参加中のPCにも対応) | **検証済み**(ドメイン参加中のPCは未確認) |
 | [New-KittingUsers.ps1](New-KittingUsers.ps1) | 管理者ユーザーと使用者ユーザーを作成 | **未検証** |
 | [Remove-SetupUser.ps1](Remove-SetupUser.ps1) | 作業用ユーザー(設定ユーザー)とプロファイルを削除 | **未検証** |
 | [Set-DefaultPdfAdobe.ps1](Set-DefaultPdfAdobe.ps1) | PDF を開く既定のアプリを Adobe Acrobat Reader にする | **未検証** |
 | [Set-LidCloseNothing.ps1](Set-LidCloseNothing.ps1) | ノートPC用: ふたを閉じたときの動作を「何もしない」にする | **未検証** |
-| [Set-NetworkPrivate.ps1](Set-NetworkPrivate.ps1) | 今つながっているネットワークをパブリックからプライベートにする | **未検証** |
+| [Set-NetworkPrivate.ps1](Set-NetworkPrivate.ps1) | 今つながっているネットワークをパブリックからプライベートにする | **検証済み** |
 | [Set-EdgeStartupPages.ps1](Set-EdgeStartupPages.ps1) | [EdgeStartupUrls.txt](EdgeStartupUrls.txt) に書いたURLを Edge の起動時のページにする | **未検証** |
 | [Set-DisplayScale100.ps1](Set-DisplayScale100.ps1) | ディスプレイの拡大率を 100% にする | **未検証** |
 | [Set-DisplayNeverOff.ps1](Set-DisplayNeverOff.ps1) | ノートPC用: 電源接続時もバッテリー駆動時も画面をオフにしない | **未検証** |
 | [Set-FirstLogonPrivacy.ps1](Set-FirstLogonPrivacy.ps1) | 初回ログオンのウィザードとアニメーションを出さず、プライバシーの各項目をオフにする | **一部検証**(元の Setup 版でウィザードの抑止は検証済み) |
 | [Set-StartMenuList.ps1](Set-StartMenuList.ps1) | スタートメニューの「すべて」を一覧表示にする | **未検証** |
-| [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **未検証** |
+| [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **検証済み** |
 | [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
 | [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **未検証** |
 | [Install-Office.ps1](Install-Office.ps1) | Office(64bit・日本語)をサイレントインストール | **未検証** |
@@ -26,7 +26,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Add-Printers.ps1](Add-Printers.ps1) | [Printers.csv](Printers.csv) に書いたネットワークプリンター(富士フイルム / 富士ゼロックス)をまとめて追加 | **未検証** |
 | [Set-PrintersMonochrome.ps1](Set-PrintersMonochrome.ps1) | DocuCentre / Apeos のプリンターを全部、既定を白黒にする | **未検証** |
 | [Set-DefaultPrinterDocuWorks.ps1](Set-DefaultPrinterDocuWorks.ps1) | 通常使うプリンターを DocuWorks Printer にする | **未検証** |
-| [Install-WindowsUpdates.ps1](Install-WindowsUpdates.ps1) | Windows Update をまとめて入れる | **未検証** |
+| [Install-WindowsUpdates.ps1](Install-WindowsUpdates.ps1) | Windows Update をまとめて入れる | **一部検証**(「最新です」と出るところまで確認。更新が入るところは未確認) |
 | [New-ScanFolder.ps1](New-ScanFolder.ps1) | スキャンの保存先 `C:\Users\ユーザー名\scan` を作り、Everyone フルコントロールで共有 | **未検証** |
 | [Install-HPDrivers.ps1](Install-HPDrivers.ps1) | HPのPC: HP Image Assistant で足りないドライバーなどをまとめて入れる | **未検証** |
 | [コワークストレージ(メモ)](#コワークストレージメモ) | スクリプトなし。インストール方法の調べたメモだけ | — |
@@ -34,14 +34,43 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 
 ## 実行のしかた(共通)
 
-PowerShellを **管理者として実行** で開いて、スクリプトのあるフォルダで実行します。
+### 1. GitHub から Kitting フォルダだけ持ってくる
+
+PowerShell で次の3行を流すと、`C:\Kitting` に最新の Kitting フォルダが入ります(GitHub へのログインは不要)。
 
 ```powershell
-Set-ExecutionPolicy -Scope Process Bypass
-.\New-KittingUsers.ps1
+Invoke-WebRequest "https://github.com/ToolShed47F/GeneralTools/archive/refs/heads/main.zip" -OutFile "$env:TEMP\gt.zip"
+Expand-Archive "$env:TEMP\gt.zip" "$env:TEMP\gt" -Force
+Copy-Item "$env:TEMP\gt\GeneralTools-main\Kitting" "C:\Kitting" -Recurse -Force
 ```
 
-- `Set-ExecutionPolicy -Scope Process Bypass` は、開いているそのPowerShellの窓だけに効く(閉じれば元に戻る)
+- 1行目: リポジトリ全体を ZIP で一時フォルダに落とす
+- 2行目: ZIP を展開する
+- 3行目: Kitting フォルダだけ `C:\Kitting` にコピーする
+- スクリプトを直したあとは、もう一度この3行を流せば新しくなる
+
+### 2. スクリプトを動かせるようにする
+
+PowerShellを **管理者として実行** で開いて、次の2行を流します。
+
+```powershell
+Set-ExecutionPolicy -Scope Process Bypass -Force
+Get-ChildItem C:\Kitting -Recurse | Unblock-File
+```
+
+- 1行目: スクリプトの実行を許可する。開いているそのPowerShellの窓だけに効く(閉じれば元に戻る)
+- 2行目: インターネットから落としたファイルに付く「ブロック」の印を外す(外さないと警告が出たり止まったりする)
+
+### 3. 実行する
+
+```powershell
+cd C:\Kitting
+dir                       # ファイル名の一覧を見る
+.\Rename-KittingComputer.ps1
+```
+
+- 先頭に `.\` を付ける。名前を途中まで打って Tab キーを押すと残りを補ってくれる
+- 再起動は `Restart-Computer -Force`
 - Windows PowerShell 5.1 用(PowerShell 7 ではユーザー作成のコマンドがそのままでは動かない)
 
 ---
