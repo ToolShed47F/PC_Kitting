@@ -8,6 +8,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Rename-KittingComputer.ps1](Rename-KittingComputer.ps1) | PC名を変更(ドメイン参加中のPCにも対応) | **未検証** |
 | [New-KittingUsers.ps1](New-KittingUsers.ps1) | 管理者ユーザーと使用者ユーザーを作成 | **未検証** |
 | [Remove-SetupUser.ps1](Remove-SetupUser.ps1) | 作業用ユーザー(設定ユーザー)とプロファイルを削除 | **未検証** |
+| [Set-DisplayNeverOff.ps1](Set-DisplayNeverOff.ps1) | ノートPC用: 電源接続時もバッテリー駆動時も画面をオフにしない | **未検証** |
 | [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **未検証** |
 | [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
 | [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **未検証** |
@@ -241,3 +242,20 @@ Organization=会社名
 4. 「今すぐ再起動しますか? (Y/N)」… 再起動するまで新しい名前にはならない
 
 - ドメイン参加中のPCで名前を変えたあと、ローカルユーザーでサインインするときは `.\kanri` や `新しいPC名\kanri` と入力する
+
+## Set-DisplayNeverOff.ps1 — 画面をオフにしない(ノートPC用)
+
+設定 →「システム」→「電源とバッテリー」→「画面とスリープ」の「電源接続時に画面をオフにする」「バッテリー駆動時に画面をオフにする」を両方「なし」にします。
+
+1. 今の電源プランと、今の設定(何分でオフになるか)を表示
+2. 「設定しますか? (Y/N)」で Y のときだけ設定
+3. 設定後の値を表示
+
+- 今使っている電源プランに設定する(PC全体に効く。ユーザーごとではない)
+- スリープの設定は変えない
+- 手でやるなら次の2行
+
+```powershell
+powercfg /change monitor-timeout-ac 0   # 電源接続時
+powercfg /change monitor-timeout-dc 0   # バッテリー駆動時
+```
