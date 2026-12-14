@@ -15,10 +15,11 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-DisplayScale100.ps1](Set-DisplayScale100.ps1) | ディスプレイの拡大率を 100% にする | **未検証** |
 | [Set-DisplayNeverOff.ps1](Set-DisplayNeverOff.ps1) | ノートPC用: 電源接続時もバッテリー駆動時も画面をオフにしない | **未検証** |
 | [Set-FirstLogonPrivacy.ps1](Set-FirstLogonPrivacy.ps1) | 初回ログオンのウィザードとアニメーションを出さず、プライバシーの各項目をオフにする | **一部検証**(元の Setup 版でウィザードの抑止は検証済み) |
-| [Set-StartMenuList.ps1](Set-StartMenuList.ps1) | スタートメニューの「すべて」を一覧表示にする | **未検証** |
+| [Set-TaskbarSearchHidden.ps1](Set-TaskbarSearchHidden.ps1) | タスクバーの検索を非表示にする | **未検証** |
+| [Set-StartMenuList.ps1](Set-StartMenuList.ps1) | スタートメニューの「すべて」を一覧表示にする | **検証済み**(新しいユーザーで確認) |
 | [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **検証済み** |
 | [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
-| [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **未検証** |
+| [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **検証済み**(新しいユーザーで確認) |
 | [Install-Office.ps1](Install-Office.ps1) | Office(64bit・日本語)をサイレントインストール | **未検証** |
 | [Install-ESET.ps1](Install-ESET.ps1) | ESET Endpoint Security をサイレントインストールしてライセンス認証 | **未検証** |
 | [Install-DocuWorks8.ps1](Install-DocuWorks8.ps1) | DocuWorks 8 をサイレントインストール | **未検証** |
@@ -542,6 +543,14 @@ powercfg /setactive SCHEME_CURRENT
 
 - 使用者ユーザーが初めてログオンする **前** に流す
 - 確認: 設定 →「プライバシーとセキュリティ」で、各項目が「組織によって管理されています」でオフになっていればOK。反映されないときは再起動
+
+## Set-TaskbarSearchHidden.ps1 — タスクバーの検索を非表示
+
+タスクバーを右クリック →「タスクバーの設定」→「検索」を「非表示」にするのと同じです。固定はしないので、使う人はあとから戻せます。
+
+- ユーザーごとの設定なので、今のユーザーと既定のユーザーの2か所に書く。使用者ユーザーが初めてログオンする **前** に流す
+- 今のユーザーは、エクスプローラーを再起動してすぐ反映(タスクバーが一瞬消えて戻る)
+- 値は `HKCU\Software\Microsoft\Windows\CurrentVersion\Search` の `SearchboxTaskbarMode`(0 = 非表示 / 1 = アイコンのみ / 2 = 検索ボックス / 3 = アイコンとラベル)
 
 ## Set-StartMenuList.ps1 — スタートメニューの一覧表示
 
