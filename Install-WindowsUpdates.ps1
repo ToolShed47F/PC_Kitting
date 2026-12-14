@@ -4,6 +4,7 @@
 
 .DESCRIPTION
     設定の「Windows Update」で「更新プログラムのチェック」→「すべてインストール」するのと同じ。
+    「オプションの更新プログラム」(自分で選んで入れるもの)は入れない(BrowseOnly=0)。
     Windows に最初から入っている仕組み(Microsoft.Update.Session)を使うので、追加のモジュールは要らない。
       1. 入っていない更新プログラムを探して一覧を出す
       2. Y を押したときだけ、ダウンロードしてインストールする
@@ -47,7 +48,7 @@ $session = New-Object -ComObject Microsoft.Update.Session
 Write-Host '更新プログラムを探しています(数分かかることがあります)...'
 try {
     $searcher = $session.CreateUpdateSearcher()
-    $result = $searcher.Search("IsInstalled=0 and IsHidden=0")
+    $result = $searcher.Search("IsInstalled=0 and IsHidden=0 and BrowseOnly=0")
 } catch {
     Write-Host "[NG] 更新プログラムを探せませんでした: $($_.Exception.Message)" -ForegroundColor Red
     Write-Host '     インターネットにつながっているか確認してください。' -ForegroundColor Red

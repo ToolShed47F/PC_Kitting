@@ -1,13 +1,13 @@
 ﻿<#
 .SYNOPSIS
-    キッティング用: タスクバーのピン留めをエクスプローラーとEdgeだけにする(PC全体)。
+    キッティング用: タスクバーのピン留めをエクスプローラーとEdgeだけにする(このあと初めてログオンするユーザー)。
 
 .DESCRIPTION
-    タスクバーの内容を書いたXMLを、次の2か所に置く。
-      1. C:\ProgramData\Kitting\taskbar.xml をポリシー(StartLayoutFile)で指定する(PC全体)
-      2. 既定のユーザーの LayoutModification.xml(このあと初めてログオンするユーザーに確実に入る)
-    Windows はタスクバーの内容を、ユーザーごとに1回だけ当てる。
-    もう当てられたことのあるユーザーには、同じXMLを置き直しても当て直さないことがある。
+    タスクバーの内容を書いたXMLを、既定のユーザーの LayoutModification.xml として置く。
+    このあと初めてログオンしたユーザーのタスクバーが、エクスプローラーとEdgeだけになる。
+    手作業でピン留めを外したのと同じで、管理用の設定(ポリシー)は残さないので、使う人はあとから自由にピン留めを変えられる。
+    前のバージョンで入れたポリシー(StartLayoutFile / LockedStartLayout)が残っていれば消す。
+    既にログオンしたことのあるユーザーには効かない(そのユーザーは手作業で外す)。
 
 .EXAMPLE
     .\Set-TaskbarPins.ps1
@@ -17,8 +17,7 @@
     反映はサインアウト/サインイン後(または再起動後)。
 #>
 
-$XML_DIR    = 'C:\ProgramData\Kitting'
-$XML_PATH   = Join-Path $XML_DIR 'taskbar.xml'
+$OLD_XML    = 'C:\ProgramData\Kitting\taskbar.xml'
 $POLICY_KEY = 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer'
 $DEFAULT_LAYOUT = 'C:\Users\Default\AppData\Local\Microsoft\Windows\Shell\LayoutModification.xml'
 
@@ -54,34 +53,29 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 Write-Host '=== タスクバーをエクスプローラーとEdgeだけにする ===' -ForegroundColor Cyan
-Write-Host "  XMLの置き場所: $XML_PATH"
 
 try {
-    New-Item -Path $XML_DIR -ItemType Directory -Force -ErrorAction Stop | Out-Null
-    $xml | Set-Content -Path $XML_PATH -Encoding UTF8 -ErrorAction Stop
-    Write-Host "[OK] $XML_PATH を作成しました" -ForegroundColor Green
-
-    if (-not (Test-Path -LiteralPath $POLICY_KEY)) { New-Item -Path $POLICY_KEY -Force -ErrorAction Stop | Out-Null }  # 既にあるキーに -Force を付けると中身が消えるので、無いときだけ作る
-    Set-ItemProperty -Path $POLICY_KEY -Name StartLayoutFile -Value $XML_PATH -Type ExpandString -ErrorAction Stop
-    # ロックはしない(使う人があとからピン留めを変えられる)。前に試したロックが残っていれば外す
-    Remove-ItemProperty -Path $POLICY_KEY -Name LockedStartLayout -ErrorAction SilentlyContinue
-    Write-Host '[OK] ポリシーを設定しました' -ForegroundColor Green
-
-    # 既定のユーザーにも置く(前からあるファイルは .bak として残す)
+    # 既定のユーザーに置く(前からあるファイルは .bak として残す)
     $shellDir = Split-Path $DEFAULT_LAYOUT
     New-Item -Path $shellDir -ItemType Directory -Force -ErrorAction Stop | Out-Null
     if ((Test-Path $DEFAULT_LAYOUT) -and -not (Test-Path "$DEFAULT_LAYOUT.bak")) {
         Copy-Item $DEFAULT_LAYOUT "$DEFAULT_LAYOUT.bak" -ErrorAction Stop
     }
     $xml | Set-Content -Path $DEFAULT_LAYOUT -Encoding UTF8 -ErrorAction Stop
-    Write-Host "[OK] 既定のユーザーにも置きました: $DEFAULT_LAYOUT" -ForegroundColor Green
+    Write-Host "[OK] 既定のユーザーに置きました: $DEFAULT_LAYOUT" -ForegroundColor Green
 } catch {
     Write-Host "[NG] 設定できませんでした: $($_.Exception.Message)" -ForegroundColor Red
     Exit-Script 1
 }
 
-Write-Host "`n--- 確認 ---"
-Get-ItemProperty -Path $POLICY_KEY | Select-Object StartLayoutFile | Format-List
-Write-Host '反映はサインアウト/サインイン後(または再起動後)です。' -ForegroundColor Cyan
-Write-Host 'もうタスクバーの内容を当てられたことのあるユーザーには、効かないことがあります。新しいユーザーで確認してください。' -ForegroundColor Cyan
+# 前のバージョンのポリシーが残っていれば消す(このスクリプトが入れたものだけ)
+$old = Get-ItemProperty -LiteralPath $POLICY_KEY -ErrorAction SilentlyContinue
+if ($old -and $old.StartLayoutFile -eq $OLD_XML) {
+    Remove-ItemProperty -LiteralPath $POLICY_KEY -Name StartLayoutFile, LockedStartLayout -ErrorAction SilentlyContinue
+    Remove-Item -LiteralPath $OLD_XML -Force -ErrorAction SilentlyContinue
+    Write-Host '[OK] 前のバージョンで入れたポリシーを消しました' -ForegroundColor Green
+}
+
+Write-Host "`nこのあと初めてログオンしたユーザーのタスクバーが、エクスプローラーとEdgeだけになります。" -ForegroundColor Cyan
+Write-Host '既にログオンしたことのあるユーザーには効きません。' -ForegroundColor Cyan
 Exit-Script 0

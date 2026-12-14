@@ -5,7 +5,7 @@
 .DESCRIPTION
     CSV の1行ごとに、次の順で追加する。
       1. ドライバーを入れる(pnputil で INF をドライバーストアに入れてから Add-PrinterDriver)
-      2. IPアドレスのポートを作る(TCP/IP の標準ポート、RAW 9100)
+      2. IPアドレスのポートを作る(TCP/IP の標準ポート、RAW 9100、SNMP 有効。画面で追加したときと同じ)
       3. プリンターを作る
     ドライバー名が空の行は、INF に書かれている機種の一覧を出して番号で選ぶ。
     同じ名前のプリンター・ポート・ドライバーが既にあれば、作らずにそのまま使う。
@@ -131,11 +131,11 @@ foreach ($p in $plans) {
         }
 
         # ポート
-        $port = "IP_$($p.IP)"
+        $port = $p.IP   # 画面で追加したときと同じく、ポート名はIPアドレスそのまま
         if (Get-PrinterPort -Name $port -ErrorAction SilentlyContinue) {
             Write-Host "  [SKIP] ポートはあります: $port" -ForegroundColor Yellow
         } else {
-            Add-PrinterPort -Name $port -PrinterHostAddress $p.IP -ErrorAction Stop
+            Add-PrinterPort -Name $port -PrinterHostAddress $p.IP -SNMP 1 -SNMPCommunity 'public' -ErrorAction Stop   # 画面と同じく SNMP を有効
             Write-Host "  [OK] ポートを作りました: $port" -ForegroundColor Green
         }
 
