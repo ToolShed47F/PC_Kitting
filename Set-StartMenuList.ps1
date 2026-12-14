@@ -18,7 +18,7 @@
 
 $HIVE_NAME   = 'KittingDefault'
 $DEFAULT_DAT = 'C:\Users\Default\NTUSER.DAT'
-$START_KEY   = 'Software\Microsoft\Windows\CurrentVersion\Explorer\Start'
+$START_KEY   = 'Software\Microsoft\Windows\CurrentVersion\Start'
 $VIEW_LIST   = 2   # 0 = カテゴリ / 1 = グリッド / 2 = 一覧
 
 function Exit-Script([int]$Code) {
