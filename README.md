@@ -11,6 +11,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
 | [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **未検証** |
 | [Install-Office.ps1](Install-Office.ps1) | Office(64bit・日本語)をサイレントインストール | **未検証** |
+| [Remove-Apps.ps1](Remove-Apps.ps1) | [RemoveApps.txt](RemoveApps.txt) に書いたアプリ(OneDrive など)をまとめてアンインストール | **未検証** |
 
 ## 実行のしかた(共通)
 
@@ -135,3 +136,34 @@ Office展開ツールで、64ビット・日本語のOfficeを画面を出さず
 - Teams と OneDrive は入れない
 - 開いているOfficeは強制的に閉じる
 - 設定ファイルの中身は [Office-configuration.sample.xml](Office-configuration.sample.xml) にコメント付きで置いてある。手で実行するなら `setup.exe /configure Office-configuration.sample.xml`
+
+## Remove-Apps.ps1 — アプリのアンインストール
+
+消すアプリを [RemoveApps.txt](RemoveApps.txt) に1行に1つ書いておき、まとめて消します。最初は `OneDrive` だけが有効で、よく消すストアアプリは `#` 付きで並べてあります(消したいものの `#` を外す)。
+
+1. 一覧ファイルを読んで、「消すもの」と「見つからなかったもの」を表示
+2. 「アンインストールしますか? (Y/N)」で Y のときだけ消す
+
+| 書き方 | 消し方 |
+|---|---|
+| `OneDrive` | 今のユーザーから消し、既定のユーザーの自動インストールも止める(これから作るユーザーに入らない) |
+| ストアアプリのパッケージ名(例: `Microsoft.BingNews`、`*` 可) | 全ユーザーから消し、新しいユーザーにも入らないようにする |
+| winget のID(例: `Adobe.Acrobat.Reader.64-bit`) | `winget uninstall` で消す |
+
+部署ごとに消すものが違う場合は、一覧ファイルを分けて指定できます。
+
+```powershell
+.\Remove-Apps.ps1 -ListPath .\RemoveApps_営業部.txt
+```
+
+### 名前の調べ方
+
+```powershell
+# ストアアプリ(パッケージ名は Name の列)
+Get-AppxPackage -AllUsers | Sort-Object Name | Select-Object Name
+
+# それ以外のアプリ(winget のIDは ID の列)
+winget list
+```
+
+- OneDrive は、ユーザー作成(New-KittingUsers.ps1)の **後**、使用者ユーザーが初めてログオンする **前** に流すと、使用者に入らない
