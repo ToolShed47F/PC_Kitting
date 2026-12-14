@@ -1,6 +1,7 @@
-# キッティング用スクリプト(手順ごと)
+# PC_Kitting
 
-Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellスクリプトに置き換えていくフォルダです。
+PCキッティング用のPowerShellスクリプト集です。Excelのセットアップ手順を、手順ごとに1本ずつのスクリプトに置き換えています。
+(もとは [GeneralTools](https://github.com/ToolShed47F/GeneralTools) の Kitting フォルダにあったものを、ここに移しました)
 どれも実行するとすぐに設定を始めます(「〜しますか?」の確認は出ません)。名前やキー、今すぐ再起動するかなど、その場で決める必要があるものだけ聞いてきます。
 
 | スクリプト | 内容 | 状態 |
@@ -35,20 +36,24 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 
 ## 実行のしかた(共通)
 
-### 1. GitHub から Kitting フォルダだけ持ってくる
+### 1. GitHub から持ってくる
 
-PowerShell で次の3行を流すと、`C:\Kitting` に最新の Kitting フォルダが入ります(GitHub へのログインは不要)。
+PowerShell で次の5行を流すと、`C:\Kitting` に最新のスクリプトが入ります(GitHub へのログインは不要)。
 
 ```powershell
-Invoke-WebRequest "https://github.com/ToolShed47F/GeneralTools/archive/refs/heads/main.zip" -OutFile "$env:TEMP\gt.zip"
-Expand-Archive "$env:TEMP\gt.zip" "$env:TEMP\gt" -Force
-Copy-Item "$env:TEMP\gt\GeneralTools-main\Kitting" "C:\Kitting" -Recurse -Force
+Invoke-WebRequest "https://github.com/ToolShed47F/PC_Kitting/archive/refs/heads/main.zip" -OutFile "$env:TEMP\kt.zip"
+Remove-Item "$env:TEMP\kt" -Recurse -Force -ErrorAction SilentlyContinue
+Expand-Archive "$env:TEMP\kt.zip" "$env:TEMP\kt" -Force
+New-Item C:\Kitting -ItemType Directory -Force | Out-Null
+Copy-Item "$env:TEMP\kt\PC_Kitting-main\*" "C:\Kitting" -Recurse -Force
 ```
 
-- 1行目: リポジトリ全体を ZIP で一時フォルダに落とす
-- 2行目: ZIP を展開する
-- 3行目: Kitting フォルダだけ `C:\Kitting` にコピーする
-- スクリプトを直したあとは、もう一度この3行を流せば新しくなる
+- 1行目: リポジトリを ZIP で一時フォルダに落とす
+- 2行目: 前に展開したものが残っていれば消す
+- 3行目: ZIP を展開する
+- 4行目: `C:\Kitting` が無ければ作る
+- 5行目: 中身を `C:\Kitting` に上書きでコピーする
+- スクリプトを直したあとは、もう一度この5行を流せば新しくなる。**`RemoveApps.txt` や `TrustedSites.txt` などの一覧ファイルも、リポジトリの中身で上書きされる**ので、自分で書き足した内容はリポジトリ側にも入れておく
 
 ### 2. スクリプトを動かせるようにする
 
@@ -544,7 +549,7 @@ powercfg /setactive SCHEME_CURRENT
 
 ## Set-StartMenuList.ps1 — スタートメニューの一覧表示
 
-スタート →「すべて」の表示を「一覧」にします。元の [Setup/StartMenu](../Setup/StartMenu/) をKitting用にしたものです。
+スタート →「すべて」の表示を「一覧」にします。元の [Setup/StartMenu](https://github.com/ToolShed47F/GeneralTools/tree/main/Setup/StartMenu) をKitting用にしたものです。
 
 1. 設定
 2. 今のユーザーは、スタートメニューを再起動してすぐ反映
