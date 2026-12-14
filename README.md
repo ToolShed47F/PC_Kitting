@@ -16,6 +16,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
 | [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **未検証** |
 | [Install-Office.ps1](Install-Office.ps1) | Office(64bit・日本語)をサイレントインストール | **未検証** |
+| [Install-ESET.ps1](Install-ESET.ps1) | ESET Endpoint Security をサイレントインストールしてライセンス認証 | **未検証** |
 | [Install-DocuWorks8.ps1](Install-DocuWorks8.ps1) | DocuWorks 8 をサイレントインストール | **未検証** |
 | [Add-TrustedSites.ps1](Add-TrustedSites.ps1) | [TrustedSites.txt](TrustedSites.txt) に書いたサイトを信頼済みサイトに追加(https: のチェックは外す) | **未検証** |
 | [Add-Printers.ps1](Add-Printers.ps1) | [Printers.csv](Printers.csv) に書いたネットワークプリンター(富士フイルム / 富士ゼロックス)をまとめて追加 | **未検証** |
@@ -393,3 +394,28 @@ Edge の設定「Microsoft Edge の起動時」→「これらのページを開
 - **使用者ユーザーで一度ログオンしてから** 流す。ユーザーフォルダができる前に `C:\Users\ユーザー名` を作ってしまうと、あとでログオンしたとき `ユーザー名.PC名` のような別のフォルダができてしまうため(一覧にいないユーザーは選べないようにしてある)
 - 共有名 `scan` が別のフォルダで使われていたら止まる
 - ネットワークはプライベートにしておく(Set-NetworkPrivate.ps1)
+
+## Install-ESET.ps1 — ESET Endpoint Security のインストール
+
+### 準備
+
+- ESET のサイトから ESET Endpoint Security の 64bit 版 MSI(`ees_nt64.msi`)をダウンロードして、このスクリプトと同じフォルダに置く(別の場所なら実行時に聞かれる)
+- ほかのウイルス対策ソフト(Windows セキュリティ以外)が入っていれば、先にアンインストールしておく
+
+### 実行
+
+1. 既に入っていれば何もせずに終了
+2. ライセンスキー(`XXXX-XXXX-XXXX-XXXX-XXXX`)を入力。Enterだけなら認証はあとで画面から行う
+3. 「インストールしますか? (Y/N)」で Y のときだけ、画面を出さずに日本語でインストール
+4. 再起動が必要なら「今すぐ再起動しますか? (Y/N)」
+
+手で実行するなら:
+
+```powershell
+msiexec /i ees_nt64.msi /qn PRODUCT_LANG=1041 PRODUCT_LANG_CODE=ja-jp REBOOT_WHEN_NEEDED=0 ACTIVATION_DATA=key:XXXX-XXXX-XXXX-XXXX-XXXX
+```
+
+- 認証にはインターネット接続が必要
+- インストールのログ(`C:\ProgramData\Kitting\eset_install.log`)は、うまくいったら消す(ライセンスキーが書かれることがあるため)。失敗したときだけ残る
+
+参考: [ESET Endpoint Security ヘルプ「コマンドラインインストール」](https://help.eset.com/ees/13/en-US/installation_command_line.html)
