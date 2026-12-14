@@ -752,7 +752,6 @@ HP Support Assistant の「更新を確認して、まとめてダウンロー�
 #>
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -862,7 +861,6 @@ $SID_ADMINISTRATORS = 'S-1-5-32-544'
 $SID_USERS          = 'S-1-5-32-545'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -1012,7 +1010,6 @@ Exit-Script 0
 $SID_ADMINISTRATORS = 'S-1-5-32-544'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -1127,7 +1124,6 @@ $XML_PATH = Join-Path $WORK_DIR 'DefaultAppAssociations.xml'
 $ADOBE_PROGIDS = @('Acrobat.Document.DC', 'AcroExch.Document.DC')
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -1213,7 +1209,6 @@ Exit-Script 0
 $ACTION_JA = @{ 0 = '何もしない'; 1 = 'スリープ状態'; 2 = '休止状態'; 3 = 'シャットダウン' }
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -1291,7 +1286,6 @@ if ($ac -eq 0 -and $dc -eq 0 -and $after -and $after[0] -eq 0 -and $after[1] -eq
 #>
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -1380,7 +1374,6 @@ param(
 $RESTORE_URLS = 4   # 「これらのページを開く」
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -1554,7 +1547,6 @@ public static class KittingDpi {
 '@
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -1677,7 +1669,6 @@ Exit-Script 0
 #>
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -1795,7 +1786,6 @@ $OLD_MACHINE_POLICIES = @(
 $OLD_USER_POLICY = @('Software\Policies\Microsoft\Windows\CloudContent', 'DisableTailoredExperiencesWithDiagnosticData')
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -1900,7 +1890,6 @@ $SEARCH_KEY  = 'Software\Microsoft\Windows\CurrentVersion\Search'
 $HIDDEN      = 0   # 0 = 非表示 / 1 = 検索アイコンのみ / 2 = 検索ボックス / 3 = 検索アイコンとラベル
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -1989,7 +1978,6 @@ $START_KEY   = 'Software\Microsoft\Windows\CurrentVersion\Start'
 $VIEW_LIST   = 2   # 0 = カテゴリ / 1 = グリッド / 2 = 一覧
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -2069,7 +2057,6 @@ Exit-Script 0
 $PACKAGE_ID = 'Adobe.Acrobat.Reader.64-bit'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -2143,7 +2130,6 @@ $values = [ordered]@{
 }
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -2256,7 +2242,6 @@ $xml = @'
 '@
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -2320,7 +2305,6 @@ $SETUP_EXE  = Join-Path $PSScriptRoot 'setup.exe'
 $CONFIG_XML = Join-Path $PSScriptRoot 'Office-configuration.xml'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -2436,7 +2420,6 @@ if ($p.ExitCode -eq 0) {
 $LOG_PATH = 'C:\ProgramData\Kitting\eset_install.log'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -2563,7 +2546,6 @@ param(
 $WORK_DIR = 'C:\ProgramData\Kitting\DocuWorks8_setup'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -2700,7 +2682,6 @@ $LEVEL_LABEL    = '中高'
 $SECOND_LEVEL = 'co|or|ne|ac|go|gr|ed|lg|ad|com|net|org|gov|edu'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -2894,7 +2875,6 @@ param(
 )
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -3052,7 +3032,6 @@ Exit-Script 0
 $PATTERNS = @('*DocuCentre*', '*Apeos*')
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -3141,7 +3120,6 @@ $WIN_KEY     = 'Software\Microsoft\Windows NT\CurrentVersion\Windows'
 $RUNONCE_KEY = 'Software\Microsoft\Windows\CurrentVersion\RunOnce'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -3247,7 +3225,6 @@ Exit-Script 0
 #>
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -3380,7 +3357,6 @@ $SID_EVERYONE = 'S-1-1-0'
 
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -3508,7 +3484,6 @@ $RESULT_JA = @{
 }
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -3634,7 +3609,6 @@ $HIVE_NAME   = 'KittingDefault'
 $DEFAULT_DAT = 'C:\Users\Default\NTUSER.DAT'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
