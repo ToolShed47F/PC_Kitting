@@ -6,7 +6,8 @@
     1. ユーザーを選ぶ(C:\Users\ユーザー名 のフォルダがあるユーザーだけ)
     2. C:\Users\ユーザー名\scan を作る
     3. 共有名 scan で共有し、共有のアクセス許可を Everyone フルコントロールにする
-    4. ファイル共有のファイアウォール(プライベート)が閉じていれば開ける
+       (フォルダを右クリック →「プロパティ」→「共有」→「詳細な共有」→「このフォルダーを共有する」→
+        「アクセス許可」→ Everyone の「フルコントロール」にチェック → OK、と同じ)
 
 .EXAMPLE
     .\New-ScanFolder.ps1
@@ -20,7 +21,7 @@
 $FOLDER_NAME = 'scan'
 $SHARE_NAME  = 'scan'
 $SID_EVERYONE = 'S-1-1-0'
-$FW_GROUP = '@FirewallAPI.dll,-28502'   # 「ファイルとプリンターの共有」(OSの言語に関係なく指定できる)
+
 
 function Exit-Script([int]$Code) {
     Read-Host "`nEnterキーで終了します" | Out-Null
@@ -76,15 +77,10 @@ if ($existingShare -and $existingShare.Path -ne $folder) {
     Exit-Script 1
 }
 
-# ファイアウォール(プライベート)
-$fwClosed = @(Get-NetFirewallRule -Group $FW_GROUP -Direction Inbound -ErrorAction SilentlyContinue |
-    Where-Object { $_.Profile -match 'Private|Any' -and $_.Enabled -ne 'True' }).Count -gt 0
-
 Write-Host "`n--- この内容で設定します ---" -ForegroundColor Cyan
 Write-Host "  フォルダ: $folder"
 Write-Host "  共有名: $SHARE_NAME(\\$env:COMPUTERNAME\$SHARE_NAME)"
 Write-Host "  共有のアクセス許可: $everyone フルコントロール"
-if ($fwClosed) { Write-Host '  ファイアウォール: 「ファイルとプリンターの共有」をプライベートで開ける' }
 if (-not (Read-YesNo "`n設定しますか?")) {
     Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
     Exit-Script 0
@@ -117,19 +113,6 @@ try {
 } catch {
     Write-Host "[NG] 共有できませんでした: $($_.Exception.Message)" -ForegroundColor Red
     $ng = $true
-}
-
-# 4. ファイアウォール
-if ($fwClosed) {
-    try {
-        Get-NetFirewallRule -Group $FW_GROUP -Direction Inbound |
-            Where-Object { $_.Profile -match 'Private|Any' } |
-            Enable-NetFirewallRule -ErrorAction Stop
-        Write-Host '[OK] ファイアウォールの「ファイルとプリンターの共有」をプライベートで開けました' -ForegroundColor Green
-    } catch {
-        Write-Host "[NG] ファイアウォールを開けられませんでした: $($_.Exception.Message)" -ForegroundColor Red
-        $ng = $true
-    }
 }
 
 Write-Host "`n--- 確認 ---"
