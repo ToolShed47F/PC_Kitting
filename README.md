@@ -22,6 +22,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-PrintersMonochrome.ps1](Set-PrintersMonochrome.ps1) | DocuCentre / Apeos のプリンターを全部、既定を白黒にする | **未検証** |
 | [Set-DefaultPrinterDocuWorks.ps1](Set-DefaultPrinterDocuWorks.ps1) | 通常使うプリンターを DocuWorks Printer にする | **未検証** |
 | [Install-WindowsUpdates.ps1](Install-WindowsUpdates.ps1) | Windows Update をまとめて入れる | **未検証** |
+| [New-ScanFolder.ps1](New-ScanFolder.ps1) | スキャンの保存先 `C:\Users\ユーザー名\scan` を作り、Everyone フルコントロールで共有 | **未検証** |
 | [Remove-Apps.ps1](Remove-Apps.ps1) | [RemoveApps.txt](RemoveApps.txt) に書いたアプリ(OneDrive など)をまとめてアンインストール | **未検証** |
 
 ## 実行のしかた(共通)
@@ -377,3 +378,22 @@ Edge の設定「Microsoft Edge の起動時」→「これらのページを開
 - 設定画面の「拡大縮小」には「カスタム倍率が設定されています」と出るが、100% で効いている
 - ユーザーごとの設定なので、今のユーザーと既定のユーザーの2か所に書く。使用者ユーザーが初めてログオンする **前** に流す
 - 元に戻すときは、設定 →「ディスプレイ」→「カスタム スケーリング」→「カスタム倍率をオフにしてサインアウト」
+
+## New-ScanFolder.ps1 — スキャンの保存先フォルダ
+
+複合機のスキャンの保存先として、ユーザーフォルダ直下に `scan` を作って共有します。
+
+1. ユーザーフォルダのあるユーザーの一覧から、番号で選ぶ
+2. 作るフォルダ・共有名・アクセス許可を表示 →「設定しますか? (Y/N)」で Y のときだけ設定
+3. 最後に共有の状態を表示
+
+| 項目 | 設定 |
+|---|---|
+| フォルダ | `C:\Users\ユーザー名\scan` |
+| 共有名 | `scan`(`\\PC名\scan`) |
+| 共有のアクセス許可 | Everyone フルコントロール |
+| ファイアウォール | 「ファイルとプリンターの共有」がプライベートで閉じていれば開ける |
+
+- **使用者ユーザーで一度ログオンしてから** 流す。ユーザーフォルダができる前に `C:\Users\ユーザー名` を作ってしまうと、あとでログオンしたとき `ユーザー名.PC名` のような別のフォルダができてしまうため(一覧にいないユーザーは選べないようにしてある)
+- 共有名 `scan` が別のフォルダで使われていたら止まる
+- ネットワークはプライベートにしておく(Set-NetworkPrivate.ps1)
