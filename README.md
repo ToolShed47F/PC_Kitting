@@ -9,6 +9,8 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [New-KittingUsers.ps1](New-KittingUsers.ps1) | 管理者ユーザーと使用者ユーザーを作成 | **未検証** |
 | [Remove-SetupUser.ps1](Remove-SetupUser.ps1) | 作業用ユーザー(設定ユーザー)とプロファイルを削除 | **未検証** |
 | [Set-NetworkPrivate.ps1](Set-NetworkPrivate.ps1) | 今つながっているネットワークをパブリックからプライベートにする | **未検証** |
+| [Set-EdgeStartupPages.ps1](Set-EdgeStartupPages.ps1) | Edge の起動時に開くページをURLで指定 | **未検証** |
+| [Set-DisplayScale100.ps1](Set-DisplayScale100.ps1) | ディスプレイの拡大率を 100% にする | **未検証** |
 | [Set-DisplayNeverOff.ps1](Set-DisplayNeverOff.ps1) | ノートPC用: 電源接続時もバッテリー駆動時も画面をオフにしない | **未検証** |
 | [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **未検証** |
 | [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
@@ -343,3 +345,35 @@ Set-NetConnectionProfile -InterfaceAlias "イーサネット" -NetworkCategory P
 
 - 再起動のあとにまた更新が出てくることがあるので、「最新です」と出るまで繰り返し流す
 - ドライバーの更新も含む
+
+## Set-EdgeStartupPages.ps1 — Edge の起動時のページ
+
+Edge の設定「Microsoft Edge の起動時」→「これらのページを開く」にURLを登録するのと同じです。
+
+1. 開くURLを1つずつ入力(何も入れずにEnterで終わり。`https://` は省略してもよい)
+2. このPCが管理されているか(ドメイン参加 / Entra ID参加 / Intune登録)を表示
+3. 管理されているPCなら「使う人が変えられないように固定しますか? (Y/N)」
+4. 「設定しますか? (Y/N)」で Y のときだけ設定
+
+次の2つに書きます(どちらもPC全体)。
+
+| 書き込み先 | 効くPC | いつ効くか |
+|---|---|---|
+| ポリシー `HKLM\SOFTWARE\Policies\Microsoft\Edge`(固定しないときは `...\Edge\Recommended`) | 管理されているPCだけ(Edge の決まり) | すぐ(全ユーザー) |
+| Edge の初期設定ファイル `...\Edge\Application\initial_preferences` | どのPCでも | そのユーザーが **初めて** Edge を開いたとき |
+
+- 管理されていないPC(ワークグループ)ではポリシーが効かないので、初期設定ファイルで入れる。この場合、**使用者ユーザーが Edge を開く前に** 流す
+- 効いているかは Edge で `edge://policy` を開くと見られる(ポリシーの場合)
+- URLは流すたびに入れ直しになる(前に登録したURLは消える)
+
+## Set-DisplayScale100.ps1 — ディスプレイの拡大率を 100% に
+
+ノートPCなどで既定が 125% や 150% になっているものを 100% にします。
+
+1. 「設定しますか? (Y/N)」で Y のときだけ設定
+2. 「今すぐサインアウトして反映しますか? (Y/N)」… 反映はサインアウト/サインイン後
+
+- 「カスタム スケーリング」の仕組み(`HKCU\Control Panel\Desktop` の `LogPixels = 96`)を使うので、つないだディスプレイ全部が 100% になる
+- 設定画面の「拡大縮小」には「カスタム倍率が設定されています」と出るが、100% で効いている
+- ユーザーごとの設定なので、今のユーザーと既定のユーザーの2か所に書く。使用者ユーザーが初めてログオンする **前** に流す
+- 元に戻すときは、設定 →「ディスプレイ」→「カスタム スケーリング」→「カスタム倍率をオフにしてサインアウト」
