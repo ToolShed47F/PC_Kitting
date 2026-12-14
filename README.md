@@ -36,9 +36,27 @@ PCキッティング用のPowerShellスクリプト集です。Excelのセット
 
 ## 実行のしかた(共通)
 
-### 1. GitHub から持ってくる
+### 1. 持ってきて、動かせるようにする(1行)
 
-PowerShell で次の5行を流すと、`C:\Kitting` に最新のスクリプトが入ります(GitHub へのログインは不要)。
+PowerShellを **管理者として実行** で開いて、次の1行を流します(GitHub へのログインは不要)。
+
+```powershell
+irm https://toolshed47f.github.io/PC_Kitting/get.ps1 | iex
+```
+
+[get.ps1](get.ps1) が次のことをまとめてやります。
+
+1. このリポジトリの最新の中身を ZIP で落として、`C:\Kitting` に上書きでコピーする
+2. スクリプトの実行を許可する(開いているそのPowerShellの窓だけ。閉じれば元に戻る)
+3. インターネットから落としたファイルに付く「ブロック」の印を外す
+4. `C:\Kitting` に移動して、スクリプトの一覧を出す
+
+- スクリプトを直したあとは、もう一度この1行を流せば新しくなる
+- **`RemoveApps.txt` や `TrustedSites.txt` などの一覧ファイルも、リポジトリの中身で上書きされる**ので、自分で書き足した内容はリポジトリ側にも入れておく
+- `https://toolshed47f.github.io/PC_Kitting/` は GitHub Pages(リポジトリの Settings →「Pages」で main を公開)。止めたいときは同じ画面でオフにする
+
+<details>
+<summary>1行のほうが使えないとき(手で流す場合)</summary>
 
 ```powershell
 Invoke-WebRequest "https://github.com/ToolShed47F/PC_Kitting/archive/refs/heads/main.zip" -OutFile "$env:TEMP\kt.zip"
@@ -46,28 +64,13 @@ Remove-Item "$env:TEMP\kt" -Recurse -Force -ErrorAction SilentlyContinue
 Expand-Archive "$env:TEMP\kt.zip" "$env:TEMP\kt" -Force
 New-Item C:\Kitting -ItemType Directory -Force | Out-Null
 Copy-Item "$env:TEMP\kt\PC_Kitting-main\*" "C:\Kitting" -Recurse -Force
-```
-
-- 1行目: リポジトリを ZIP で一時フォルダに落とす
-- 2行目: 前に展開したものが残っていれば消す
-- 3行目: ZIP を展開する
-- 4行目: `C:\Kitting` が無ければ作る
-- 5行目: 中身を `C:\Kitting` に上書きでコピーする
-- スクリプトを直したあとは、もう一度この5行を流せば新しくなる。**`RemoveApps.txt` や `TrustedSites.txt` などの一覧ファイルも、リポジトリの中身で上書きされる**ので、自分で書き足した内容はリポジトリ側にも入れておく
-
-### 2. スクリプトを動かせるようにする
-
-PowerShellを **管理者として実行** で開いて、次の2行を流します。
-
-```powershell
 Set-ExecutionPolicy -Scope Process Bypass -Force
 Get-ChildItem C:\Kitting -Recurse | Unblock-File
 ```
 
-- 1行目: スクリプトの実行を許可する。開いているそのPowerShellの窓だけに効く(閉じれば元に戻る)
-- 2行目: インターネットから落としたファイルに付く「ブロック」の印を外す(外さないと警告が出たり止まったりする)
+</details>
 
-### 3. 実行する
+### 2. 実行する
 
 ```powershell
 cd C:\Kitting
