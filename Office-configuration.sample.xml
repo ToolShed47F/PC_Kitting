@@ -9,6 +9,7 @@
       <!-- 入れないアプリ -->
       <ExcludeApp ID="Teams" />
       <ExcludeApp ID="Groove" />
+      <ExcludeApp ID="OneDrive" />
     </Product>
   </Add>
   <!-- 古いMSI版のOfficeを消す -->

@@ -132,5 +132,6 @@ Office展開ツールで、64ビット・日本語のOfficeを画面を出さず
 3. 内容を表示 →「インストールしますか? (Y/N)」で Y のときだけインストール
 
 - 設定ファイル `Office-configuration.xml` を同じフォルダに作ってから `setup.exe /configure` を実行する(プロダクトキーを入れたときは、終わったら消す)
+- Teams と OneDrive は入れない
 - 開いているOfficeは強制的に閉じる
 - 設定ファイルの中身は [Office-configuration.sample.xml](Office-configuration.sample.xml) にコメント付きで置いてある。手で実行するなら `setup.exe /configure Office-configuration.sample.xml`

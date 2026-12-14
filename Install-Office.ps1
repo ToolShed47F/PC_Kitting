@@ -68,7 +68,7 @@ $pidAttr = if ($pidKey) { " PIDKEY=`"$pidKey`"" } else { '' }
 # 2. 設定ファイルの中身
 #   OfficeClientEdition="64" … 64ビット
 #   MigrateArch="TRUE"       … 32ビット版が入っていたら64ビットに入れ替える
-#   ExcludeApp               … 入れないアプリ(Teams、OneDrive for Business の古い同期アプリ)
+#   ExcludeApp               … 入れないアプリ(Teams、OneDrive、OneDrive for Business の古い同期アプリ)
 #   RemoveMSI                … 古いMSI版のOfficeを消す
 #   Display Level="None"     … 画面を出さない
 #   FORCEAPPSHUTDOWN         … Officeが開いていても強制的に閉じて進める
@@ -79,6 +79,7 @@ $xml = @"
       <Language ID="ja-jp" />
       <ExcludeApp ID="Teams" />
       <ExcludeApp ID="Groove" />
+      <ExcludeApp ID="OneDrive" />
     </Product>
   </Add>
   <RemoveMSI />
@@ -91,7 +92,7 @@ $xml = @"
 # 3. 確認
 Write-Host "`n--- この内容でインストールします ---" -ForegroundColor Cyan
 Write-Host "  製品: $label($productId)"
-Write-Host '  64ビット / 日本語 / 画面なし / Teamsは入れない / 古いOfficeは消す / 自動更新あり'
+Write-Host '  64ビット / 日本語 / 画面なし / Teams・OneDriveは入れない / 古いOfficeは消す / 自動更新あり'
 if ($pidKey) { Write-Host '  プロダクトキー: 入力あり' }
 Write-Host '  ※ 開いているOfficeは強制的に閉じます'
 if (-not (Read-YesNo "`nインストールしますか?")) {
