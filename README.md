@@ -16,6 +16,10 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Install-Office.ps1](Install-Office.ps1) | Office(64bit・日本語)をサイレントインストール | **未検証** |
 | [Install-DocuWorks8.ps1](Install-DocuWorks8.ps1) | DocuWorks 8 をサイレントインストール | **未検証** |
 | [Add-TrustedSites.ps1](Add-TrustedSites.ps1) | [TrustedSites.txt](TrustedSites.txt) に書いたサイトを信頼済みサイトに追加(https: のチェックは外す) | **未検証** |
+| [Add-Printers.ps1](Add-Printers.ps1) | [Printers.csv](Printers.csv) に書いたネットワークプリンター(富士フイルム / 富士ゼロックス)をまとめて追加 | **未検証** |
+| [Set-PrintersMonochrome.ps1](Set-PrintersMonochrome.ps1) | DocuCentre / Apeos のプリンターを全部、既定を白黒にする | **未検証** |
+| [Set-DefaultPrinterDocuWorks.ps1](Set-DefaultPrinterDocuWorks.ps1) | 通常使うプリンターを DocuWorks Printer にする | **未検証** |
+| [Install-WindowsUpdates.ps1](Install-WindowsUpdates.ps1) | Windows Update をまとめて入れる | **未検証** |
 | [Remove-Apps.ps1](Remove-Apps.ps1) | [RemoveApps.txt](RemoveApps.txt) に書いたアプリ(OneDrive など)をまとめてアンインストール | **未検証** |
 
 ## 実行のしかた(共通)
@@ -277,3 +281,65 @@ powercfg /change monitor-timeout-dc 0   # バッテリー駆動時
 Get-NetConnectionProfile
 Set-NetConnectionProfile -InterfaceAlias "イーサネット" -NetworkCategory Private
 ```
+
+## Add-Printers.ps1 — プリンターの追加(富士フイルム / 富士ゼロックス)
+
+### 準備
+
+1. 富士フイルムBIのサイトから、機種に合うドライバーをダウンロードして展開する(`.inf` のあるフォルダができる)
+2. [Printers.csv](Printers.csv) に1行に1台書く(Excelでもメモ帳でもよい)
+
+| 列 | 内容 |
+|---|---|
+| 表示名 | プリンターの名前(例: `複合機 1F`) |
+| IPアドレス | プリンターのIPアドレス |
+| INFのパス | 展開したドライバーの `.inf` |
+| ドライバー名 | 空にすると、INFの中の機種一覧から番号で選べる |
+
+### 実行
+
+1. ドライバー名が空の行は、機種の一覧が出るので番号で選ぶ
+2. 追加する内容を表示 →「追加しますか? (Y/N)」で Y のときだけ追加
+3. 1台ごとに、ドライバー → ポート(`IP_192.168.1.50` の形、RAW 9100)→ プリンターの順に作る。既にあるものは作らずにそのまま使う
+
+- プリンターはPC全体に追加されるので、どのユーザーでも使える
+- 富士フイルムと富士ゼロックスでドライバーが別なら、行ごとに別のINFを書けばよい
+
+## Set-PrintersMonochrome.ps1 — DocuCentre / Apeos を白黒に
+
+プリンターの名前かドライバー名に `DocuCentre` か `Apeos`(ApeosPort など)が入っているものを全部探して、印刷の既定値を白黒にします。
+
+1. 対象のプリンターと、今の既定(カラー / 白黒)を表示
+2. 「全部、既定を白黒にしますか? (Y/N)」で Y のときだけ設定
+3. 設定後にもう一度読み直して、白黒になったかを確かめる
+
+- プリンター自体の既定値を変えるので、PC全体(全ユーザー)に効く
+- プリンターを追加したあとに流す
+- ドライバーによっては効かないことがある。そのときは「プリンターのプロパティ」→「詳細設定」→「既定値」で白黒にする
+
+## Set-DefaultPrinterDocuWorks.ps1 — 通常使うプリンターを DocuWorks に
+
+1. 名前に `DocuWorks` が入ったプリンターを探す(見つからないときや2つ以上あるときは、一覧から番号で選ぶ)
+2. 「設定しますか? (Y/N)」で Y のときだけ設定
+
+通常使うプリンターはユーザーごとの設定なので、次のようにします。
+
+| 対象 | やること |
+|---|---|
+| 今のユーザー | すぐに DocuWorks Printer を通常使うプリンターにする |
+| このあと初めてログオンするユーザー | 既定のユーザーに「初回ログオン時に1回だけ DocuWorks Printer を既定にする」コマンドを仕込む(RunOnce) |
+| 両方 | 「Windows で通常使うプリンターを管理する」をオフにする(オンだと最後に使ったプリンターに勝手に変わる) |
+
+- DocuWorks を入れたあと、使用者ユーザーが初めてログオンする **前** に流す
+
+## Install-WindowsUpdates.ps1 — Windows Update
+
+設定の「Windows Update」で「更新プログラムのチェック」→「すべてインストール」するのと同じです。Windowsに最初から入っている仕組みを使うので、追加のモジュールは要りません。
+
+1. 入っていない更新プログラムを探して、名前とサイズの一覧を出す
+2. 「ダウンロードしてインストールしますか? (Y/N)」で Y のときだけ入れる
+3. 1件ずつの結果(成功 / 失敗)を表示
+4. 再起動が必要なら「今すぐ再起動しますか? (Y/N)」
+
+- 再起動のあとにまた更新が出てくることがあるので、「最新です」と出るまで繰り返し流す
+- ドライバーの更新も含む

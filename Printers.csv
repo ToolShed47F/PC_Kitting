@@ -1,0 +1,4 @@
+﻿表示名,IPアドレス,INFのパス,ドライバー名
+# 1行に1台。下の2行は書き方の例(IP・INF・機種は実際のものに書き換える)。# で始まる行は読まない。ドライバー名を空にすると、INFの中の機種一覧から番号で選べる。
+# 富士フイルム 複合機 1F,192.168.1.50,C:\Drivers\FUJIFILM\ART_EX\FFPSP.inf,
+# 富士ゼロックス 複合機 2F,192.168.1.51,C:\Drivers\FujiXerox\ART_EX\FXPSP.inf,FUJI XEROX ApeosPort-VI C3371
