@@ -146,7 +146,12 @@ Get-CimInstance Win32_UserProfile | Where-Object LocalPath -like "*設定ユー�
 
 ## Set-TaskbarPins.ps1 — タスクバー
 
-`C:\ProgramData\Kitting\taskbar.xml` にタスクバーの内容を書き、ポリシーで指定します(PC全体)。
+タスクバーの内容を書いたXMLを、次の2か所に置きます。
+
+- `C:\ProgramData\Kitting\taskbar.xml` をポリシーで指定(PC全体)
+- 既定のユーザーの `C:\Users\Default\AppData\Local\Microsoft\Windows\Shell\LayoutModification.xml`(このあと初めてログオンするユーザーに入る。前からあるファイルは `.bak` で残す)
+
+Windows はタスクバーの内容をユーザーごとに1回だけ当てるので、もう当てられたことのあるユーザー(スクリプトを一度流したあとにサインインし直したユーザーなど)には、もう一度流しても効かないことがある。確認は新しいユーザーで行う。
 
 1. 「ピン留めをロックしますか? (Y/N)」… Y にするとユーザーがピン留めを変えられなくなる
 2. 設定
