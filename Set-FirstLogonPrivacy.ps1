@@ -47,14 +47,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 function Set-DwordValue([string]$Key, [string]$Name, [int]$Value) {
     if (-not (Test-Path -LiteralPath $Key)) { New-Item -Path $Key -Force -ErrorAction Stop | Out-Null }  # 既にあるキーに -Force を付けると中身が消えるので、無いときだけ作る
     Set-ItemProperty -LiteralPath $Key -Name $Name -Value $Value -Type DWord -ErrorAction Stop
@@ -70,10 +62,6 @@ Write-Host '=== 初回ログオンのウィザードとプライバシー設定 
 Write-Host "`n--- この内容で設定します ---" -ForegroundColor Cyan
 $MACHINE | ForEach-Object { Write-Host "  $($_[3])" }
 Write-Host '  エクスペリエンスの調整をオフ(今のユーザーと、このあと初めてログオンするユーザー全員)'
-if (-not (Read-YesNo "`n設定しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 $ng = $false
 

@@ -27,14 +27,6 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
     Exit-Script 1
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 Write-Host '=== 作業用ユーザーの削除 ===' -ForegroundColor Cyan
 Write-Host "今ログオンしているユーザー: $env:USERNAME`n"
 
@@ -84,10 +76,6 @@ Write-Host "  ユーザー: $name"
 if ($userProfile) { Write-Host "  プロファイル: $($userProfile.LocalPath)" }
 else          { Write-Host '  プロファイル: なし(一度もログオンしていない)' }
 
-if (-not (Read-YesNo "`n削除しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 try {
     Remove-LocalUser -Name $name -ErrorAction Stop

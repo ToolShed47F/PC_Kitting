@@ -31,14 +31,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 function Find-EdgeDir {
     foreach ($d in "${env:ProgramFiles(x86)}\Microsoft\Edge\Application", "$env:ProgramFiles\Microsoft\Edge\Application") {
         if (Test-Path (Join-Path $d 'msedge.exe')) { return $d }
@@ -81,10 +73,6 @@ if (-not $edgeDir) {
 Write-Host "`n--- 起動時に開くページ ---" -ForegroundColor Cyan
 for ($i = 0; $i -lt $Url.Count; $i++) { Write-Host ("  {0}: {1}" -f ($i + 1), $Url[$i]) }
 Write-Host '  ※ このあと初めて Edge を開いたユーザーに入ります(使う人はあとから変更できます)'
-if (-not (Read-YesNo "`n設定しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 $ng = $false
 

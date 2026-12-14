@@ -17,14 +17,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'PowerShellを「管理者として実行」で開き直してください。' -ForegroundColor Red
@@ -46,10 +38,6 @@ if ($LASTEXITCODE -eq 0) {
     Exit-Script 0
 }
 
-if (-not (Read-YesNo 'Adobe Acrobat Reader をインストールしますか?')) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 Write-Host 'インストール中です(数分かかります)...'
 winget install --id $PACKAGE_ID -e --scope machine --silent --accept-package-agreements --accept-source-agreements

@@ -65,10 +65,6 @@ foreach ($u in $updates) {
     $mb = [math]::Round($u.MaxDownloadSize / 1MB)
     Write-Host "  $($u.Title)  ($mb MB)"
 }
-if (-not (Read-YesNo "`nダウンロードしてインストールしますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 # 使用許諾が必要なものは同意する
 $toInstall = New-Object -ComObject Microsoft.Update.UpdateColl

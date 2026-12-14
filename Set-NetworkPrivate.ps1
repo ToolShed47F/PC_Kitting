@@ -20,14 +20,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 $CATEGORY_JA = @{ Public = 'パブリック'; Private = 'プライベート'; DomainAuthenticated = 'ドメイン' }
 
 function Show-Profiles($Profiles) {
@@ -61,10 +53,6 @@ if ($targets.Count -eq 0) {
 
 Write-Host "--- プライベートにするもの ---" -ForegroundColor Cyan
 $targets | ForEach-Object { Write-Host "  $($_.InterfaceAlias)($($_.Name))" }
-if (-not (Read-YesNo "`nプライベートにしますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 $ng = $false
 foreach ($t in $targets) {

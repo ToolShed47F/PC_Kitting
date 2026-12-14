@@ -42,14 +42,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 # 1行を「スキーム」と「ホスト」に分ける
 function ConvertTo-Site([string]$Line) {
     # about:blank などは Domains\blank に「about」という名前で入る(画面で登録したときと同じ)
@@ -166,10 +158,6 @@ Write-Host '  ※ 先に「サーバーの確認 (https:) を必要とする」�
 Write-Host "  ※ 信頼済みサイトのセキュリティレベルを「$LEVEL_LABEL」にします"
 Write-Host "`n  書き込み先1: 今のユーザー($env:USERNAME)"
 Write-Host '  書き込み先2: 既定のユーザー(このあと初めてログオンするユーザー全員)'
-if (-not (Read-YesNo "`n追加しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 $ng = $false
 

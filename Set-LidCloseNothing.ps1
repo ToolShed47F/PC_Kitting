@@ -21,14 +21,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 # 今の「ふたを閉じたときの動作」を [AC, DC] で返す
 function Get-LidAction {
     $out = powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION
@@ -62,10 +54,6 @@ Write-Host "  電源プラン: $((powercfg /getactivescheme) -join '')"
 Write-Host "  今の設定: 電源接続時 $(Format-Action $before[0]) / バッテリー駆動時 $(Format-Action $before[1])"
 Write-Host '  → どちらも「何もしない」にします'
 
-if (-not (Read-YesNo "`n設定しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0
 $ac = $LASTEXITCODE

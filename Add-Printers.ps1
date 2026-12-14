@@ -30,14 +30,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 # INF に書かれている機種名(= ドライバー名)の一覧を取る
 #   "機種名" = ... の形と、%文字列名% = ... の形([Strings] で名前を引く)の両方に対応
 function Get-InfModelNames([string]$InfPath) {
@@ -123,10 +115,6 @@ if ($plans.Count -eq 0) { Exit-Script 1 }
 Write-Host "`n--- この内容で追加します ---" -ForegroundColor Cyan
 $plans | Select-Object @{ n = '表示名'; e = { $_.Name } }, @{ n = 'IPアドレス'; e = { $_.IP } }, @{ n = 'ドライバー'; e = { $_.Driver } } |
     Format-Table -AutoSize | Out-Host
-if (-not (Read-YesNo '追加しますか?')) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 # 2. 追加
 $ng = $false

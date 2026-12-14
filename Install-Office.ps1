@@ -22,14 +22,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'PowerShellを「管理者として実行」で開き直してください。' -ForegroundColor Red
@@ -95,10 +87,6 @@ Write-Host "  製品: $label($productId)"
 Write-Host '  64ビット / 日本語 / 画面なし / Teams・OneDriveは入れない / 古いOfficeは消す / 自動更新あり'
 if ($pidKey) { Write-Host '  プロダクトキー: 入力あり' }
 Write-Host '  ※ 開いているOfficeは強制的に閉じます'
-if (-not (Read-YesNo "`nインストールしますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 # 4. 設定ファイルを書いて実行
 $xml | Set-Content -Path $CONFIG_XML -Encoding UTF8

@@ -19,14 +19,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 # 今の「画面をオフにする」の時間(秒)を [AC, DC] で返す
 function Get-DisplayTimeout {
     $out = powercfg /query SCHEME_CURRENT SUB_VIDEO VIDEOIDLE
@@ -57,10 +49,6 @@ $before = Get-DisplayTimeout
 Write-Host "  今の設定: 電源接続時 $(Format-Timeout $before[0]) / バッテリー駆動時 $(Format-Timeout $before[1])"
 Write-Host '  → どちらも「なし」にします(スリープの設定は変えません)'
 
-if (-not (Read-YesNo "`n設定しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 powercfg /change monitor-timeout-ac 0
 $ac = $LASTEXITCODE

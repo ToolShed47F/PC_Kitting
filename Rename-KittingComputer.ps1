@@ -69,10 +69,6 @@ while ($true) {
 Write-Host "`n--- この内容で変更します ---" -ForegroundColor Cyan
 Write-Host "  $current → $newName"
 if ($cs.PartOfDomain) { Write-Host '  ドメイン参加中なので、AD上のコンピューター名も変わります(ドメイン管理者の資格情報が必要)' }
-if (-not (Read-YesNo "`n変更しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 # 3. 変更
 try {

@@ -28,14 +28,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'PowerShellを「管理者として実行」で開き直してください。' -ForegroundColor Red
@@ -81,10 +73,6 @@ Write-Host "`n--- この内容で設定します ---" -ForegroundColor Cyan
 Write-Host "  フォルダ: $folder"
 Write-Host "  共有名: $SHARE_NAME(\\$env:COMPUTERNAME\$SHARE_NAME)"
 Write-Host "  共有のアクセス許可: $everyone フルコントロール"
-if (-not (Read-YesNo "`n設定しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 $ng = $false
 

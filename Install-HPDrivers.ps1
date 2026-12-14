@@ -94,10 +94,6 @@ Write-Host "`n--- この内容で実行します ---" -ForegroundColor Cyan
 Write-Host "  HP Image Assistant: $hpia"
 Write-Host "  入れるもの: $label(足りないもの全部)"
 Write-Host '  画面なし / 入れ終わったファイルは消す / 自動では再起動しない'
-if (-not (Read-YesNo "`n実行しますか?(数十分かかることがあります)")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 # 3. 実行
 $report   = Join-Path $WORK_DIR 'Report'

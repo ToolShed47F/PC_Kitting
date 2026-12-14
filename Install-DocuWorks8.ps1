@@ -28,14 +28,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'PowerShellを「管理者として実行」で開き直してください。' -ForegroundColor Red
@@ -84,10 +76,6 @@ Write-Host "  媒体: $SourcePath"
 Write-Host "  シリアル番号: $(if ($serial) { $serial } else { 'なし(トライアル版)' })"
 Write-Host "  使用者名: $owner  会社名: $org"
 Write-Host '  日本語 / 画面なし'
-if (-not (Read-YesNo "`nインストールしますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 # 4. 媒体を一時フォルダにコピーして dw.ini を書く
 try {

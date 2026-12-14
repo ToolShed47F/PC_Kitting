@@ -57,10 +57,6 @@ Write-Host '=== ディスプレイの拡大率を 100% にする ===' -Foregroun
 Write-Host "  書き込み先1: 今のユーザー($env:USERNAME)"
 Write-Host '  書き込み先2: 既定のユーザー(このあと初めてログオンするユーザー全員)'
 Write-Host '  反映はサインアウト/サインイン後です。'
-if (-not (Read-YesNo "`n設定しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 $ng = $false
 

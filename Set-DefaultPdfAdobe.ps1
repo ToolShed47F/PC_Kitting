@@ -28,14 +28,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'PowerShellを「管理者として実行」で開き直してください。' -ForegroundColor Red
@@ -54,10 +46,6 @@ if (-not $progId) {
 Write-Host "  Adobe の種類名: $progId"
 Write-Host '  対象: このあと初めてログオンするユーザー全員'
 Write-Host '  ※ 今のユーザーや、もうログオンしたことのあるユーザーには効きません'
-if (-not (Read-YesNo "`n設定しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 New-Item -Path $WORK_DIR -ItemType Directory -Force | Out-Null
 

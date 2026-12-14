@@ -61,10 +61,6 @@ Write-Host '=== タスクバーをエクスプローラーとEdgeだけにする
 Write-Host "  XMLの置き場所: $XML_PATH"
 Write-Host '  ユーザーがピン留めを変えられないようにロックもかけられます。'
 $lock = Read-YesNo "`nピン留めをロックしますか?"
-if (-not (Read-YesNo '設定しますか?')) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 try {
     New-Item -Path $XML_DIR -ItemType Directory -Force -ErrorAction Stop | Out-Null

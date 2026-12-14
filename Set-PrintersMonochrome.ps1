@@ -23,14 +23,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 function Get-ColorText([string]$Name) {
     $c = Get-PrintConfiguration -PrinterName $Name -ErrorAction SilentlyContinue
     if ($null -eq $c) { return '不明' }
@@ -61,10 +53,6 @@ $targets | Select-Object @{ n = 'プリンター'; e = { $_.Name } },
                          @{ n = '今の既定'; e = { Get-ColorText $_.Name } } |
     Format-Table -AutoSize | Out-Host
 
-if (-not (Read-YesNo '全部、既定を白黒にしますか?')) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 $ng = $false
 foreach ($t in $targets) {

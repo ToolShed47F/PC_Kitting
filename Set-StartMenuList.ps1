@@ -26,14 +26,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 function Set-ViewMode([string]$Key) {
     if (-not (Test-Path -LiteralPath $Key)) { New-Item -Path $Key -Force -ErrorAction Stop | Out-Null }  # 既にあるキーに -Force を付けると中身が消えるので、無いときだけ作る
     Set-ItemProperty -LiteralPath $Key -Name AllAppsViewMode -Value $VIEW_LIST -Type DWord -ErrorAction Stop
@@ -48,10 +40,6 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 Write-Host '=== スタートメニューの「すべて」を一覧表示にする ===' -ForegroundColor Cyan
 Write-Host "  書き込み先1: 今のユーザー($env:USERNAME)"
 Write-Host '  書き込み先2: 既定のユーザー(このあと初めてログオンするユーザー全員)'
-if (-not (Read-YesNo "`n設定しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 $ng = $false
 

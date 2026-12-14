@@ -68,10 +68,6 @@ Write-Host "  MSI: $msi"
 if ($key) { Write-Host "  ライセンスキー: $key(インストールと一緒に認証)" }
 else      { Write-Host '  ライセンスキー: なし(インストール後に画面から認証)' }
 Write-Host '  日本語 / 画面なし / 自動では再起動しない'
-if (-not (Read-YesNo "`nインストールしますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 # 3. インストール
 New-Item -Path (Split-Path $LOG_PATH) -ItemType Directory -Force | Out-Null

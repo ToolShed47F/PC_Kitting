@@ -132,10 +132,6 @@ foreach ($u in $users) {
     $pwText = if ($u.Password.Length -eq 0) { '空' } else { '設定あり' }
     Write-Host ("  {0}: {1}  フルネーム: {2}  パスワード: {3}" -f $u.Label, $u.Name, $u.FullName, $pwText)
 }
-if (-not (Read-YesNo "`n作成しますか?")) {
-    Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
-    Exit-Script 0
-}
 
 # 4. 作成
 Write-Host ''
