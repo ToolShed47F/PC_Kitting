@@ -153,14 +153,13 @@ Get-CimInstance Win32_UserProfile | Where-Object LocalPath -like "*設定ユー�
 
 Windows はタスクバーの内容をユーザーごとに1回だけ当てるので、もう当てられたことのあるユーザー(スクリプトを一度流したあとにサインインし直したユーザーなど)には、もう一度流しても効かないことがある。確認は新しいユーザーで行う。
 
-1. 「ピン留めをロックしますか? (Y/N)」… Y にするとユーザーがピン留めを変えられなくなる
-2. 設定
-3. 反映はサインアウト/サインイン後(または再起動後)
+1. 設定(ロックはしないので、使う人があとからピン留めを変えられる)
+2. 反映はサインアウト/サインイン後(または再起動後)
 
 元に戻す:
 
 ```powershell
-Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' -Name StartLayoutFile, LockedStartLayout
+Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' -Name StartLayoutFile
 ```
 
 ## Install-Office.ps1 — Office のインストール

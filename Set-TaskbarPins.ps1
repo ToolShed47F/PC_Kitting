@@ -47,14 +47,6 @@ function Exit-Script([int]$Code) {
     exit $Code
 }
 
-function Read-YesNo([string]$Message) {
-    while ($true) {
-        $a = Read-Host "$Message (Y/N)"
-        if ($a -match '^[yYｙＹ]$') { return $true }
-        if ($a -match '^[nNｎＮ]$') { return $false }
-    }
-}
-
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'PowerShellを「管理者として実行」で開き直してください。' -ForegroundColor Red
@@ -63,8 +55,6 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 
 Write-Host '=== タスクバーをエクスプローラーとEdgeだけにする ===' -ForegroundColor Cyan
 Write-Host "  XMLの置き場所: $XML_PATH"
-Write-Host '  ユーザーがピン留めを変えられないようにロックもかけられます。'
-$lock = Read-YesNo "`nピン留めをロックしますか?"
 
 try {
     New-Item -Path $XML_DIR -ItemType Directory -Force -ErrorAction Stop | Out-Null
@@ -73,8 +63,9 @@ try {
 
     if (-not (Test-Path -LiteralPath $POLICY_KEY)) { New-Item -Path $POLICY_KEY -Force -ErrorAction Stop | Out-Null }  # 既にあるキーに -Force を付けると中身が消えるので、無いときだけ作る
     Set-ItemProperty -Path $POLICY_KEY -Name StartLayoutFile -Value $XML_PATH -Type ExpandString -ErrorAction Stop
-    Set-ItemProperty -Path $POLICY_KEY -Name LockedStartLayout -Value ([int]$lock) -Type DWord -ErrorAction Stop
-    Write-Host "[OK] ポリシーを設定しました(ロック: $(if ($lock) { 'あり' } else { 'なし' }))" -ForegroundColor Green
+    # ロックはしない(使う人があとからピン留めを変えられる)。前に試したロックが残っていれば外す
+    Remove-ItemProperty -Path $POLICY_KEY -Name LockedStartLayout -ErrorAction SilentlyContinue
+    Write-Host '[OK] ポリシーを設定しました' -ForegroundColor Green
 
     # 既定のユーザーにも置く(前からあるファイルは .bak として残す)
     $shellDir = Split-Path $DEFAULT_LAYOUT
@@ -90,7 +81,7 @@ try {
 }
 
 Write-Host "`n--- 確認 ---"
-Get-ItemProperty -Path $POLICY_KEY | Select-Object StartLayoutFile, LockedStartLayout | Format-List
+Get-ItemProperty -Path $POLICY_KEY | Select-Object StartLayoutFile | Format-List
 Write-Host '反映はサインアウト/サインイン後(または再起動後)です。' -ForegroundColor Cyan
 Write-Host 'もうタスクバーの内容を当てられたことのあるユーザーには、効かないことがあります。新しいユーザーで確認してください。' -ForegroundColor Cyan
 Exit-Script 0
