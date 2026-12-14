@@ -24,6 +24,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-DefaultPrinterDocuWorks.ps1](Set-DefaultPrinterDocuWorks.ps1) | 通常使うプリンターを DocuWorks Printer にする | **未検証** |
 | [Install-WindowsUpdates.ps1](Install-WindowsUpdates.ps1) | Windows Update をまとめて入れる | **未検証** |
 | [New-ScanFolder.ps1](New-ScanFolder.ps1) | スキャンの保存先 `C:\Users\ユーザー名\scan` を作り、Everyone フルコントロールで共有 | **未検証** |
+| [Install-HPDrivers.ps1](Install-HPDrivers.ps1) | HPのPC: HP Image Assistant で足りないドライバーなどをまとめて入れる | **未検証** |
 | [コワークストレージ(メモ)](#コワークストレージメモ) | スクリプトなし。インストール方法の調べたメモだけ | — |
 | [Remove-Apps.ps1](Remove-Apps.ps1) | [RemoveApps.txt](RemoveApps.txt) に書いたアプリ(OneDrive など)をまとめてアンインストール | **未検証** |
 
@@ -420,6 +421,40 @@ msiexec /i ees_nt64.msi /qn PRODUCT_LANG=1041 PRODUCT_LANG_CODE=ja-jp REBOOT_WHE
 - インストールのログ(`C:\ProgramData\Kitting\eset_install.log`)は、うまくいったら消す(ライセンスキーが書かれることがあるため)。失敗したときだけ残る
 
 参考: [ESET Endpoint Security ヘルプ「コマンドラインインストール」](https://help.eset.com/ees/13/en-US/installation_command_line.html)
+
+## Install-HPDrivers.ps1 — HP のドライバーなどをまとめて入れる
+
+HP Support Assistant の「更新を確認して、まとめてダウンロードしてインストール」と同じことを、HP公式の **HP Image Assistant** で画面なしで行います。HP製のPCでだけ使えます。
+
+### 準備(最初の1回)
+
+1. HPのサイトから「HP Image Assistant」をダウンロードする
+2. ダブルクリックして、展開先をこのスクリプトと同じフォルダの `HPIA` フォルダにする(`HPIA\HPImageAssistant.exe` ができる)
+
+### 実行
+
+1. メーカーと機種を表示(HP製でなければ止まる)
+2. 何を入れるかを番号で選ぶ
+
+| 番号 | 入れるもの |
+|---|---|
+| 1 | ドライバーだけ |
+| 2 | ドライバーと HP のソフト(HP Support Assistant などの更新も含む) |
+| 3 | BIOS も含めて全部(BitLocker を使っているPCは注意) |
+
+3. 「実行しますか? (Y/N)」で Y のときだけ、足りないものを調べてダウンロードしてインストール(数十分かかることがある)
+4. 結果を表示。再起動が必要なら「今すぐ再起動しますか? (Y/N)」
+
+手で実行するなら:
+
+```powershell
+HPImageAssistant.exe /Operation:Analyze /Category:Drivers /Selection:All /Action:Install /Silent /AutoCleanup /ReportFolder:C:\ProgramData\Kitting\HPIA\Report /SoftpaqDownloadFolder:C:\ProgramData\Kitting\HPIA\Download
+```
+
+- 自動で入れられないもの(結果 3011)は飛ばされる。それだけは HP Support Assistant の画面から入れる
+- くわしい結果は `C:\ProgramData\Kitting\HPIA\Report` に出る
+
+参考: [HP Image Assistant ユーザーガイド](https://ftp.ext.hp.com/pub/caps-softpaq/cmit/whitepapers/HPIAUserGuide.pdf)
 
 ## コワークストレージ(メモ)
 
