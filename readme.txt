@@ -44,21 +44,21 @@ PCキッティング用のPowerShellスクリプト集です。Excelのセット
 
 ### 1. GitHub から持ってくる
 
-PowerShell で次の5行を流すと、`C:\Kitting` に最新のスクリプトが入ります(GitHub へのログインは不要)。
+PowerShell で次の5行を流すと、ダウンロードフォルダの中の `Kitting` フォルダ(`C:\Users\ユーザー名\Downloads\Kitting`)に最新のスクリプトが入ります(GitHub へのログインは不要)。
 
 ```powershell
 Invoke-WebRequest "https://github.com/ToolShed47F/PC_Kitting/archive/refs/heads/main.zip" -OutFile "$env:TEMP\kt.zip"
 Remove-Item "$env:TEMP\kt" -Recurse -Force -ErrorAction SilentlyContinue
 Expand-Archive "$env:TEMP\kt.zip" "$env:TEMP\kt" -Force
-New-Item C:\Kitting -ItemType Directory -Force | Out-Null
-Copy-Item "$env:TEMP\kt\PC_Kitting-main\*" "C:\Kitting" -Recurse -Force
+New-Item "$HOME\Downloads\Kitting" -ItemType Directory -Force | Out-Null
+Copy-Item "$env:TEMP\kt\PC_Kitting-main\*" "$HOME\Downloads\Kitting" -Recurse -Force
 ```
 
 - 1行目: リポジトリを ZIP で一時フォルダに落とす
 - 2行目: 前に展開したものが残っていれば消す
 - 3行目: ZIP を展開する
-- 4行目: `C:\Kitting` が無ければ作る
-- 5行目: 中身を `C:\Kitting` に上書きでコピーする
+- 4行目: ダウンロードフォルダに `Kitting` フォルダが無ければ作る
+- 5行目: 中身をその `Kitting` フォルダに上書きでコピーする(`$HOME` は今ログオンしているユーザーのフォルダ)
 - スクリプトを直したあとは、もう一度この5行を流せば新しくなる。**`RemoveApps.txt` や `TrustedSites.txt` などの一覧ファイルも、リポジトリの中身で上書きされる**ので、自分で書き足した内容はリポジトリ側にも入れておく
 
 ### 2. スクリプトを動かせるようにする
@@ -67,7 +67,7 @@ PowerShellを **管理者として実行** で開いて、次の2行を流しま
 
 ```powershell
 Set-ExecutionPolicy -Scope Process Bypass -Force
-Get-ChildItem C:\Kitting -Recurse | Unblock-File
+Get-ChildItem "$HOME\Downloads\Kitting" -Recurse | Unblock-File
 ```
 
 - 1行目: スクリプトの実行を許可する。開いているそのPowerShellの窓だけに効く(閉じれば元に戻る)
@@ -76,7 +76,7 @@ Get-ChildItem C:\Kitting -Recurse | Unblock-File
 ### 3. 実行する
 
 ```powershell
-cd C:\Kitting
+cd "$HOME\Downloads\Kitting"
 dir                       # ファイル名の一覧を見る
 .\Rename-KittingComputer.ps1
 ```
