@@ -9,7 +9,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [New-KittingUsers.ps1](New-KittingUsers.ps1) | 管理者ユーザーと使用者ユーザーを作成 | **未検証** |
 | [Remove-SetupUser.ps1](Remove-SetupUser.ps1) | 作業用ユーザー(設定ユーザー)とプロファイルを削除 | **未検証** |
 | [Set-NetworkPrivate.ps1](Set-NetworkPrivate.ps1) | 今つながっているネットワークをパブリックからプライベートにする | **未検証** |
-| [Set-EdgeStartupPages.ps1](Set-EdgeStartupPages.ps1) | Edge の起動時に開くページをURLで指定 | **未検証** |
+| [Set-EdgeStartupPages.ps1](Set-EdgeStartupPages.ps1) | [EdgeStartupUrls.txt](EdgeStartupUrls.txt) に書いたURLを Edge の起動時のページにする | **未検証** |
 | [Set-DisplayScale100.ps1](Set-DisplayScale100.ps1) | ディスプレイの拡大率を 100% にする | **未検証** |
 | [Set-DisplayNeverOff.ps1](Set-DisplayNeverOff.ps1) | ノートPC用: 電源接続時もバッテリー駆動時も画面をオフにしない | **未検証** |
 | [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **未検証** |
@@ -351,13 +351,16 @@ Set-NetConnectionProfile -InterfaceAlias "イーサネット" -NetworkCategory P
 
 Edge の設定「Microsoft Edge の起動時」→「これらのページを開く」にURLを入れるのと同じ状態にします。固定はしないので、使う人はあとから設定画面で変更できます。
 
-1. 開くURLを1つずつ入力(何も入れずにEnterで終わり。`https://` は省略してもよい)
+開くURLは [EdgeStartupUrls.txt](EdgeStartupUrls.txt) に1行に1つ、開く順に書いておきます(`https://` は省略してもよい)。
+
+1. 一覧ファイルのURLを表示
 2. 「設定しますか? (Y/N)」で Y のときだけ設定
 
 - Edge の初期設定ファイル(`C:\Program Files (x86)\Microsoft\Edge\Application\initial_preferences`)にURLを書く。PC全体に1つのファイル
 - 効くのは、そのユーザーが **初めて** Edge を開いたとき。**使用者ユーザーが Edge を開く前に** 流す
 - 既に Edge を開いたことがあるユーザーには効かないので、そのユーザーは画面から設定する
-- URLは流すたびに入れ直しになる(前に登録したURLは消える)
+- 流すたびに一覧ファイルの内容で入れ直しになる(前に登録したURLは消える)
+- 部署ごとに違うなら、一覧ファイルを分けて `-ListPath` で指定する
 
 ## Set-DisplayScale100.ps1 — ディスプレイの拡大率を 100% に
 

@@ -5,6 +5,7 @@
 .DESCRIPTION
     Edge の 設定 →「[スタート]、[ホーム]、および [新規] タブ」→「Microsoft Edge の起動時」→
     「これらのページを開く」にURLを入れるのと同じ状態にする。使う人はあとから設定画面で変更できる(固定はしない)。
+    開くURLは EdgeStartupUrls.txt に先に書いておく。
     Edge の初期設定ファイル(initial_preferences)にURLを書くので、
     このあと初めて Edge を開いたユーザー全員に、起動時のページが入る。
 
@@ -12,7 +13,7 @@
     .\Set-EdgeStartupPages.ps1
 
 .EXAMPLE
-    .\Set-EdgeStartupPages.ps1 -Url 'https://intra.example.co.jp', 'https://www.example.co.jp'
+    .\Set-EdgeStartupPages.ps1 -ListPath .\EdgeStartupUrls_営業部.txt
 
 .NOTES
     管理者として開いたPowerShellで実行すること。
@@ -20,7 +21,7 @@
     既に Edge を開いたことがあるユーザーには効かないので、そのユーザーは画面から設定する。
 #>
 param(
-    [string[]]$Url = @()
+    [string]$ListPath = (Join-Path $PSScriptRoot 'EdgeStartupUrls.txt')
 )
 
 $RESTORE_URLS = 4   # 「これらのページを開く」
@@ -53,19 +54,17 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 
 Write-Host '=== Edge の起動時のページ ===' -ForegroundColor Cyan
 
-# 1. URL
+# 1. URL(一覧ファイルから読む)
+if (-not (Test-Path $ListPath)) {
+    Write-Host "一覧ファイルが見つかりません: $ListPath" -ForegroundColor Red
+    Exit-Script 1
+}
+$Url = @(Get-Content -Path $ListPath -Encoding UTF8 |
+    ForEach-Object { $_.Trim() } |
+    Where-Object { $_ -and -not $_.StartsWith('#') })
 if ($Url.Count -eq 0) {
-    Write-Host '起動時に開くURLを1つずつ入力してください(何も入れずにEnterで終わり)。'
-    $list = @()
-    while ($true) {
-        $u = (Read-Host "URL $($list.Count + 1)").Trim()
-        if (-not $u) {
-            if ($list.Count -eq 0) { Write-Host '  1つ以上入力してください。' -ForegroundColor Yellow; continue }
-            break
-        }
-        $list += $u
-    }
-    $Url = $list
+    Write-Host "一覧ファイルにURLが書かれていません: $ListPath" -ForegroundColor Yellow
+    Exit-Script 0
 }
 $Url = @($Url | ForEach-Object {
     $u = $_.Trim()

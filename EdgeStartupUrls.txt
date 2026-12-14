@@ -1,0 +1,7 @@
+﻿# Set-EdgeStartupPages.ps1 で、Edge の起動時に開くページの一覧
+# 1行に1つ、開く順に書く。# で始まる行と空行は読まない。https:// は省略してもよい。
+#
+# 例
+#   https://intra.example.co.jp
+#   www.example.co.jp
+
