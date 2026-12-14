@@ -349,22 +349,14 @@ Set-NetConnectionProfile -InterfaceAlias "イーサネット" -NetworkCategory P
 
 ## Set-EdgeStartupPages.ps1 — Edge の起動時のページ
 
-Edge の設定「Microsoft Edge の起動時」→「これらのページを開く」にURLを登録するのと同じです。
+Edge の設定「Microsoft Edge の起動時」→「これらのページを開く」にURLを入れるのと同じ状態にします。固定はしないので、使う人はあとから設定画面で変更できます。
 
 1. 開くURLを1つずつ入力(何も入れずにEnterで終わり。`https://` は省略してもよい)
-2. このPCが管理されているか(ドメイン参加 / Entra ID参加 / Intune登録)を表示
-3. 管理されているPCなら「使う人が変えられないように固定しますか? (Y/N)」
-4. 「設定しますか? (Y/N)」で Y のときだけ設定
+2. 「設定しますか? (Y/N)」で Y のときだけ設定
 
-次の2つに書きます(どちらもPC全体)。
-
-| 書き込み先 | 効くPC | いつ効くか |
-|---|---|---|
-| ポリシー `HKLM\SOFTWARE\Policies\Microsoft\Edge`(固定しないときは `...\Edge\Recommended`) | 管理されているPCだけ(Edge の決まり) | すぐ(全ユーザー) |
-| Edge の初期設定ファイル `...\Edge\Application\initial_preferences` | どのPCでも | そのユーザーが **初めて** Edge を開いたとき |
-
-- 管理されていないPC(ワークグループ)ではポリシーが効かないので、初期設定ファイルで入れる。この場合、**使用者ユーザーが Edge を開く前に** 流す
-- 効いているかは Edge で `edge://policy` を開くと見られる(ポリシーの場合)
+- Edge の初期設定ファイル(`C:\Program Files (x86)\Microsoft\Edge\Application\initial_preferences`)にURLを書く。PC全体に1つのファイル
+- 効くのは、そのユーザーが **初めて** Edge を開いたとき。**使用者ユーザーが Edge を開く前に** 流す
+- 既に Edge を開いたことがあるユーザーには効かないので、そのユーザーは画面から設定する
 - URLは流すたびに入れ直しになる(前に登録したURLは消える)
 
 ## Set-DisplayScale100.ps1 — ディスプレイの拡大率を 100% に

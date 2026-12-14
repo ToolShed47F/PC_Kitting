@@ -4,12 +4,9 @@
 
 .DESCRIPTION
     Edge の 設定 →「[スタート]、[ホーム]、および [新規] タブ」→「Microsoft Edge の起動時」→
-    「これらのページを開く」にURLを登録するのと同じ。次の2つを書き込む(PC全体)。
-      1. ポリシー(HKLM\SOFTWARE\Policies\Microsoft\Edge)
-         … ドメイン参加 / Entra ID参加 / Intune登録 のPCでだけ効く(Edge の決まり)
-      2. Edge の初期設定ファイル(initial_preferences)
-         … どのPCでも効く。そのユーザーが初めて Edge を開いたときに、起動時のページが入る
-    どちらにも書くので、管理されているPCでも、されていないPCでも起動時のページが入る。
+    「これらのページを開く」にURLを入れるのと同じ状態にする。使う人はあとから設定画面で変更できる(固定はしない)。
+    Edge の初期設定ファイル(initial_preferences)にURLを書くので、
+    このあと初めて Edge を開いたユーザー全員に、起動時のページが入る。
 
 .EXAMPLE
     .\Set-EdgeStartupPages.ps1
@@ -20,12 +17,12 @@
 .NOTES
     管理者として開いたPowerShellで実行すること。
     初期設定ファイルは、そのユーザーが初めて Edge を開いたときだけ効く。使用者ユーザーが Edge を開く前に実行すること。
+    既に Edge を開いたことがあるユーザーには効かないので、そのユーザーは画面から設定する。
 #>
 param(
     [string[]]$Url = @()
 )
 
-$POLICY_KEY = 'HKLM:\SOFTWARE\Policies\Microsoft\Edge'
 $RESTORE_URLS = 4   # 「これらのページを開く」
 
 function Exit-Script([int]$Code) {
@@ -39,17 +36,6 @@ function Read-YesNo([string]$Message) {
         if ($a -match '^[yYｙＹ]$') { return $true }
         if ($a -match '^[nNｎＮ]$') { return $false }
     }
-}
-
-# ドメイン参加 / Entra ID参加 / MDM(Intuneなど)登録 のどれかか
-function Test-ManagedDevice {
-    $status = dsregcmd /status 2>$null
-    if ($status -match 'DomainJoined\s*:\s*YES')  { return 'ドメイン参加' }
-    if ($status -match 'AzureAdJoined\s*:\s*YES') { return 'Entra ID参加' }
-    $mdm = Get-ChildItem 'HKLM:\SOFTWARE\Microsoft\Enrollments' -ErrorAction SilentlyContinue |
-        ForEach-Object { Get-ItemProperty $_.PSPath } | Where-Object ProviderID
-    if ($mdm) { return 'MDM登録' }
-    return $null
 }
 
 function Find-EdgeDir {
@@ -87,20 +73,15 @@ $Url = @($Url | ForEach-Object {
     $u
 })
 
-# 2. 管理状態とロック
-$managed = Test-ManagedDevice
+# 2. 確認
 $edgeDir = Find-EdgeDir
-Write-Host "`n--- この内容で設定します ---" -ForegroundColor Cyan
-for ($i = 0; $i -lt $Url.Count; $i++) { Write-Host ("  {0}: {1}" -f ($i + 1), $Url[$i]) }
-if ($managed) {
-    Write-Host "  このPC: $managed(ポリシーが効きます)"
-    $lock = Read-YesNo "`n使う人が変えられないように固定しますか?"
-} else {
-    Write-Host '  このPC: 管理されていない(ポリシーは効かないので、初期設定ファイルで入れます。使う人は変更できます)'
-    $lock = $false
+if (-not $edgeDir) {
+    Write-Host 'Edge が見つかりません。' -ForegroundColor Red
+    Exit-Script 1
 }
-if (-not $edgeDir) { Write-Host '  ※ Edge が見つからないので、初期設定ファイルは書けません' -ForegroundColor Yellow }
-
+Write-Host "`n--- 起動時に開くページ ---" -ForegroundColor Cyan
+for ($i = 0; $i -lt $Url.Count; $i++) { Write-Host ("  {0}: {1}" -f ($i + 1), $Url[$i]) }
+Write-Host '  ※ このあと初めて Edge を開いたユーザーに入ります(使う人はあとから変更できます)'
 if (-not (Read-YesNo "`n設定しますか?")) {
     Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
     Exit-Script 0
@@ -108,35 +89,7 @@ if (-not (Read-YesNo "`n設定しますか?")) {
 
 $ng = $false
 
-# 3. ポリシー(固定する = 必須 / 固定しない = 推奨)
-try {
-    $mandatoryKey   = $POLICY_KEY
-    $recommendedKey = "$POLICY_KEY\Recommended"
-    $useKey   = if ($lock) { $mandatoryKey } else { $recommendedKey }
-    $otherKey = if ($lock) { $recommendedKey } else { $mandatoryKey }
-
-    # もう片方に前の設定が残っていたら消す(必須と推奨が両方あると必須が勝つため)
-    if (Test-Path -LiteralPath "$otherKey\RestoreOnStartupURLs") { Remove-Item -LiteralPath "$otherKey\RestoreOnStartupURLs" -Recurse -Force }
-    Remove-ItemProperty -LiteralPath $otherKey -Name RestoreOnStartup -ErrorAction SilentlyContinue
-
-    if (-not (Test-Path -LiteralPath $useKey)) { New-Item -Path $useKey -Force -ErrorAction Stop | Out-Null }  # 既にあるキーに -Force を付けると中身が消えるので、無いときだけ作る
-    Set-ItemProperty -LiteralPath $useKey -Name RestoreOnStartup -Value $RESTORE_URLS -Type DWord -ErrorAction Stop
-
-    # URL の一覧は作り直す(前に登録したURLが残らないように)
-    $urlKey = "$useKey\RestoreOnStartupURLs"
-    if (Test-Path -LiteralPath $urlKey) { Remove-Item -LiteralPath $urlKey -Recurse -Force -ErrorAction Stop }
-    New-Item -Path $urlKey -Force -ErrorAction Stop | Out-Null
-    for ($i = 0; $i -lt $Url.Count; $i++) {
-        New-ItemProperty -LiteralPath $urlKey -Name ($i + 1) -Value $Url[$i] -PropertyType String -Force -ErrorAction Stop | Out-Null
-    }
-    $kind = if ($lock) { '固定' } else { '推奨(使う人が変更できる)' }
-    Write-Host "[OK] ポリシーを書きました($kind)" -ForegroundColor Green
-} catch {
-    Write-Host "[NG] ポリシーを書けませんでした: $($_.Exception.Message)" -ForegroundColor Red
-    $ng = $true
-}
-
-# 4. 初期設定ファイル(initial_preferences)
+# 3. 初期設定ファイル(initial_preferences)
 if ($edgeDir) {
     try {
         $prefPath = Join-Path $edgeDir 'initial_preferences'
@@ -160,9 +113,5 @@ if ($edgeDir) {
     }
 }
 
-Write-Host "`n確認: Edge のアドレスバーに edge://policy と入れると、ポリシーが効いているか見られます。" -ForegroundColor Cyan
-if (-not $managed) {
-    Write-Host '管理されていないPCでは、使う人が初めて Edge を開いたときに起動時のページが入ります。' -ForegroundColor Cyan
-}
 if ($ng) { Exit-Script 1 }
 Exit-Script 0
