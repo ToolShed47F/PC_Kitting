@@ -10,6 +10,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **未検証** |
 | [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
 | [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **未検証** |
+| [Install-Office.ps1](Install-Office.ps1) | Office(64bit・日本語)をサイレントインストール | **未検証** |
 
 ## 実行のしかた(共通)
 
@@ -107,3 +108,29 @@ Get-CimInstance Win32_UserProfile | Where-Object LocalPath -like "*設定ユー�
 ```powershell
 Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' -Name StartLayoutFile, LockedStartLayout
 ```
+
+## Install-Office.ps1 — Office のインストール
+
+Office展開ツールで、64ビット・日本語のOfficeを画面を出さずに入れます。インターネット接続が必要です。
+
+### 準備(最初の1回)
+
+1. Microsoftのサイトで「Office 展開ツール」をダウンロードして実行する
+2. 展開された `setup.exe` を、このスクリプトと同じフォルダに置く
+
+### 実行
+
+1. ライセンスの種類を番号で選ぶ(Wordの「ファイル」→「アカウント」に製品名が出ている)
+
+| 番号 | ライセンス | 製品ID |
+|---|---|---|
+| 1 | Microsoft 365 Business(Business Standard など) | O365BusinessRetail |
+| 2 | Microsoft 365 E3 / E5 など | O365ProPlusRetail |
+| 3 | Office LTSC 2024(ボリュームライセンス) | ProPlus2024Volume |
+
+2. 3 を選んだときだけ、プロダクトキーを聞かれる(KMSで認証するならEnterだけ)
+3. 内容を表示 →「インストールしますか? (Y/N)」で Y のときだけインストール
+
+- 設定ファイル `Office-configuration.xml` を同じフォルダに作ってから `setup.exe /configure` を実行する(プロダクトキーを入れたときは、終わったら消す)
+- 開いているOfficeは強制的に閉じる
+- 設定ファイルの中身は [Office-configuration.sample.xml](Office-configuration.sample.xml) にコメント付きで置いてある。手で実行するなら `setup.exe /configure Office-configuration.sample.xml`
