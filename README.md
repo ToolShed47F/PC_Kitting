@@ -24,6 +24,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-DefaultPrinterDocuWorks.ps1](Set-DefaultPrinterDocuWorks.ps1) | 通常使うプリンターを DocuWorks Printer にする | **未検証** |
 | [Install-WindowsUpdates.ps1](Install-WindowsUpdates.ps1) | Windows Update をまとめて入れる | **未検証** |
 | [New-ScanFolder.ps1](New-ScanFolder.ps1) | スキャンの保存先 `C:\Users\ユーザー名\scan` を作り、Everyone フルコントロールで共有 | **未検証** |
+| [コワークストレージ(メモ)](#コワークストレージメモ) | スクリプトなし。インストール方法の調べたメモだけ | — |
 | [Remove-Apps.ps1](Remove-Apps.ps1) | [RemoveApps.txt](RemoveApps.txt) に書いたアプリ(OneDrive など)をまとめてアンインストール | **未検証** |
 
 ## 実行のしかた(共通)
@@ -419,3 +420,14 @@ msiexec /i ees_nt64.msi /qn PRODUCT_LANG=1041 PRODUCT_LANG_CODE=ja-jp REBOOT_WHE
 - インストールのログ(`C:\ProgramData\Kitting\eset_install.log`)は、うまくいったら消す(ライセンスキーが書かれることがあるため)。失敗したときだけ残る
 
 参考: [ESET Endpoint Security ヘルプ「コマンドラインインストール」](https://help.eset.com/ees/13/en-US/installation_command_line.html)
+
+## コワークストレージ(メモ)
+
+スクリプトはまだ無い。調べた内容のメモだけ。
+
+- NTT東日本のコワークストレージは、公式のマニュアルでは次の手順になっている
+  1. Webにログインする
+  2. 【ツール】→【アプリケーション】から、OSのビット数に合うパッケージをダウンロードする
+  3. インストーラーをダブルクリックして起動する
+- サイレントインストール用のコマンドは、公式には出ていない
+- インストーラーが MSI なら `msiexec /i ファイル名.msi /qn`、exe なら `/S` や `/quiet` のような一般的なオプションが効くことがある。ファイルを手に入れたら試してみる
