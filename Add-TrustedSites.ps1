@@ -28,6 +28,12 @@ $DEFAULT_DAT = 'C:\Users\Default\NTUSER.DAT'
 $ZONE_TRUSTED = 2
 $FLAG_REQUIRE_HTTPS = 0x4   # 「サーバーの確認 (https:) を必要とする」のチェック
 
+# 信頼済みサイトのセキュリティレベル(中高)
+#   高 = 0x12000 / 中高 = 0x11500 / 中 = 0x11000(Windowsの既定) / 中低 = 0x10500 / 低 = 0x10000
+$LEVEL_VALUE    = 0x11500
+$LEVEL_TEMPLATE = 'MedHigh'   # 高 = High / 中高 = MedHigh / 中 = Medium / 中低 = MedLow / 低 = Low
+$LEVEL_LABEL    = '中高'
+
 # .co.jp などは後ろ3つを「ドメイン」として扱う
 $SECOND_LEVEL = 'co|or|ne|ac|go|gr|ed|lg|ad|com|net|org|gov|edu'
 
@@ -84,6 +90,19 @@ function Set-TrustedSites([string]$Root, $Sites) {
     $flags = (Get-ItemProperty -Path $zoneKey -Name Flags -ErrorAction SilentlyContinue).Flags
     if ($null -eq $flags) { $flags = 0x47 }   # Windows の既定値
     Set-ItemProperty -Path $zoneKey -Name Flags -Value ($flags -band (-bnot $FLAG_REQUIRE_HTTPS)) -Type DWord -ErrorAction Stop
+
+    # セキュリティレベルを中高にする
+    # 画面のスライダーと同じく、Windowsが持っているレベルの雛形(TemplatePolicies)の値を全部写してから CurrentLevel を書く
+    $template = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\TemplatePolicies\$LEVEL_TEMPLATE"
+    if (Test-Path -LiteralPath $template) {
+        $tk = Get-Item -LiteralPath $template
+        foreach ($name in $tk.GetValueNames()) {
+            New-ItemProperty -LiteralPath $zoneKey -Name $name -Value $tk.GetValue($name) -PropertyType DWord -Force -ErrorAction Stop | Out-Null
+        }
+    } else {
+        Write-Host "  [注意] レベルの雛形($template)が無いので、レベルの値だけ書きます" -ForegroundColor Yellow
+    }
+    Set-ItemProperty -Path $zoneKey -Name CurrentLevel -Value $LEVEL_VALUE -Type DWord -ErrorAction Stop
 
     foreach ($s in $Sites) {
         if ($s.Kind -eq 'Domain') {
@@ -144,6 +163,7 @@ $sites | ForEach-Object {
     Write-Host ("  {0}  ({1})" -f $_.Text, $s)
 }
 Write-Host '  ※ 先に「サーバーの確認 (https:) を必要とする」のチェックを外してから追加します'
+Write-Host "  ※ 信頼済みサイトのセキュリティレベルを「$LEVEL_LABEL」にします"
 Write-Host "`n  書き込み先1: 今のユーザー($env:USERNAME)"
 Write-Host '  書き込み先2: 既定のユーザー(このあと初めてログオンするユーザー全員)'
 if (-not (Read-YesNo "`n追加しますか?")) {
