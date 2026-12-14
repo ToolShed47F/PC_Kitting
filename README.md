@@ -5,6 +5,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 
 | スクリプト | 内容 | 状態 |
 |---|---|---|
+| [Rename-KittingComputer.ps1](Rename-KittingComputer.ps1) | PC名を変更(ドメイン参加中のPCにも対応) | **未検証** |
 | [New-KittingUsers.ps1](New-KittingUsers.ps1) | 管理者ユーザーと使用者ユーザーを作成 | **未検証** |
 | [Remove-SetupUser.ps1](Remove-SetupUser.ps1) | 作業用ユーザー(設定ユーザー)とプロファイルを削除 | **未検証** |
 | [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **未検証** |
@@ -227,3 +228,16 @@ Organization=会社名
 | `Zones\2` の `CurrentLevel` ほか | セキュリティレベルを **中高**(0x11500)にする。画面のスライダーと同じく、`HKLM\...\Internet Settings\TemplatePolicies\MedHigh` の値を全部写す |
 
 レベルを変えたいときは、スクリプトの先頭の `$LEVEL_VALUE` と `$LEVEL_TEMPLATE` を書き換えます(高 = 0x12000 / High、中 = 0x11000 / Medium など)。
+
+## Rename-KittingComputer.ps1 — PC名の変更
+
+1. 今のPC名と、ドメインに参加しているかを表示
+2. 新しいPC名を入力(次のときはその場で聞き直す)
+   - 16文字以上(NetBIOS名が先頭15文字で切られて、名前が2つにずれるため)
+   - 英数字とハイフン以外の文字、数字だけ、先頭か最後がハイフン
+   - 今のPC名と同じ
+3. 「変更しますか? (Y/N)」で Y のときだけ変更
+   - ドメイン参加中のPCは、ドメイン管理者のユーザー名(`ドメイン名\ユーザー名`)とパスワードを聞く。AD上のコンピューター名も変わる
+4. 「今すぐ再起動しますか? (Y/N)」… 再起動するまで新しい名前にはならない
+
+- ドメイン参加中のPCで名前を変えたあと、ローカルユーザーでサインインするときは `.\kanri` や `新しいPC名\kanri` と入力する
