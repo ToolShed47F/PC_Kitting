@@ -47,7 +47,7 @@ if (-not (Test-Path $SETUP_EXE)) {
 
 # 1. ライセンスの種類
 Write-Host "`nライセンスの種類を選んでください(Wordの「ファイル」→「アカウント」に製品名が出ています)"
-Write-Host '  1: Microsoft 365 Business(Business Standard / Premium など)'
+Write-Host '  1: Microsoft 365 Apps for business / Business Standard / Premium'
 Write-Host '  2: Microsoft 365 E3 / E5 など(エンタープライズ)'
 Write-Host '  3: Office LTSC 2024(買い切りのボリュームライセンス)'
 while ($true) {

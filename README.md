@@ -124,7 +124,7 @@ Office展開ツールで、64ビット・日本語のOfficeを画面を出さず
 
 | 番号 | ライセンス | 製品ID |
 |---|---|---|
-| 1 | Microsoft 365 Business(Business Standard など) | O365BusinessRetail |
+| 1 | Microsoft 365 Apps for business / Business Standard / Premium | O365BusinessRetail |
 | 2 | Microsoft 365 E3 / E5 など | O365ProPlusRetail |
 | 3 | Office LTSC 2024(ボリュームライセンス) | ProPlus2024Volume |
 

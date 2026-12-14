@@ -1,4 +1,4 @@
-<!-- Office展開ツールの設定ファイルの見本(Microsoft 365 Business / 64ビット / 日本語) -->
+<!-- Office展開ツールの設定ファイルの見本(Microsoft 365 Apps for business / 64ビット / 日本語) -->
 <!-- 実行: setup.exe /configure Office-configuration.sample.xml -->
 <Configuration>
   <!-- 64ビット。32ビット版が入っていたら64ビットに入れ替える -->
