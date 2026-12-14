@@ -14,6 +14,8 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-EdgeStartupPages.ps1](Set-EdgeStartupPages.ps1) | [EdgeStartupUrls.txt](EdgeStartupUrls.txt) に書いたURLを Edge の起動時のページにする | **未検証** |
 | [Set-DisplayScale100.ps1](Set-DisplayScale100.ps1) | ディスプレイの拡大率を 100% にする | **未検証** |
 | [Set-DisplayNeverOff.ps1](Set-DisplayNeverOff.ps1) | ノートPC用: 電源接続時もバッテリー駆動時も画面をオフにしない | **未検証** |
+| [Set-FirstLogonPrivacy.ps1](Set-FirstLogonPrivacy.ps1) | 初回ログオンのウィザードとアニメーションを出さず、プライバシーの各項目をオフにする | **一部検証**(元の Setup 版でウィザードの抑止は検証済み) |
+| [Set-StartMenuList.ps1](Set-StartMenuList.ps1) | スタートメニューの「すべて」を一覧表示にする | **未検証** |
 | [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **未検証** |
 | [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
 | [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **未検証** |
@@ -485,6 +487,36 @@ powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0   # 電源接�
 powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0   # バッテリー駆動時
 powercfg /setactive SCHEME_CURRENT
 ```
+
+## Set-FirstLogonPrivacy.ps1 — 初回ログオンのウィザードとプライバシー設定
+
+使用者ユーザーが初めてログオンしたときの「プライバシー設定を選んでください」の画面と「こんにちは」のアニメーションを出さず、その画面の各項目をオフにします。元の [Setup/Privacy](../Setup/Privacy/) をKitting用にしたものです。
+
+1. 設定する内容を表示 →「設定しますか? (Y/N)」で Y のときだけ設定
+2. 1項目ずつ結果を表示
+
+| 項目 | 設定 | 範囲 |
+|---|---|---|
+| プライバシー設定ウィザード | 出さない | PC全体 |
+| 「こんにちは」アニメーション | 出さない | PC全体 |
+| 位置情報 | オフ | PC全体 |
+| デバイスの検索 | オフ | PC全体 |
+| 診断データ | 必須のみ | PC全体 |
+| 手書きと入力の改善 | オフ | PC全体 |
+| 広告ID | オフ | PC全体 |
+| エクスペリエンスの調整 | オフ | ユーザーごと(今のユーザーと既定のユーザーに書く) |
+
+- 使用者ユーザーが初めてログオンする **前** に流す
+- 確認: 設定 →「プライバシーとセキュリティ」で、各項目が「組織によって管理されています」でオフになっていればOK。反映されないときは再起動
+
+## Set-StartMenuList.ps1 — スタートメニューの一覧表示
+
+スタート →「すべて」の表示を「一覧」にします。元の [Setup/StartMenu](../Setup/StartMenu/) をKitting用にしたものです。
+
+1. 「設定しますか? (Y/N)」で Y のときだけ設定
+2. 今のユーザーは、スタートメニューを再起動してすぐ反映
+
+- ユーザーごとの設定なので、今のユーザーと既定のユーザーの2か所に書く。使用者ユーザーが初めてログオンする **前** に流す
 
 ## コワークストレージ(メモ)
 
