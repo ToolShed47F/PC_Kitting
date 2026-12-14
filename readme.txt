@@ -102,20 +102,23 @@ PCキッティング用のPowerShellスクリプト集です。Excelのセット
 
 ■ 1. GitHub から持ってくる
 
-PowerShell で次の5行を流すと、ダウンロードフォルダの中の Kitting フォルダ(C:\Users\ユーザー名\Downloads\Kitting)に最新のスクリプトが入ります(GitHub へのログインは不要)。
+PowerShell で次の7行を流すと、ダウンロードフォルダの中の Kitting フォルダ(C:\Users\ユーザー名\Downloads\Kitting)に最新のスクリプトが入ります(GitHub へのログインは不要)。
 
     Invoke-WebRequest "https://github.com/ToolShed47F/PC_Kitting/archive/refs/heads/main.zip" -OutFile "$env:TEMP\kt.zip"
     Remove-Item "$env:TEMP\kt" -Recurse -Force -ErrorAction SilentlyContinue
     Expand-Archive "$env:TEMP\kt.zip" "$env:TEMP\kt" -Force
     New-Item "$HOME\Downloads\Kitting" -ItemType Directory -Force | Out-Null
     Copy-Item "$env:TEMP\kt\PC_Kitting-main\*" "$HOME\Downloads\Kitting" -Recurse -Force
+    Remove-Item "$env:TEMP\kt" -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-Item "$env:TEMP\kt.zip" -Force -ErrorAction SilentlyContinue
 
 ・1行目: リポジトリを ZIP で一時フォルダに落とす
 ・2行目: 前に展開したものが残っていれば消す
 ・3行目: ZIP を展開する
 ・4行目: ダウンロードフォルダに Kitting フォルダが無ければ作る
 ・5行目: 中身をその Kitting フォルダに上書きでコピーする($HOME は今ログオンしているユーザーのフォルダ)
-・スクリプトを直したあとは、もう一度この5行を流せば新しくなる。RemoveApps.txt や TrustedSites.txt などの一覧ファイルも、リポジトリの中身で上書きされるので、自分で書き足した内容はリポジトリ側にも入れておく
+・6〜7行目: 一時フォルダに残った展開フォルダと ZIP を消す(一時フォルダの中身は Windows が自動ですぐ消すわけではないため)
+・スクリプトを直したあとは、もう一度この7行を流せば新しくなる。RemoveApps.txt や TrustedSites.txt などの一覧ファイルも、リポジトリの中身で上書きされるので、自分で書き足した内容はリポジトリ側にも入れておく
 
 ■ 2. スクリプトを動かせるようにする
 
