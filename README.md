@@ -12,18 +12,18 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-LidCloseNothing.ps1](Set-LidCloseNothing.ps1) | ノートPC用: ふたを閉じたときの動作を「何もしない」にする | **未検証** |
 | [Set-NetworkPrivate.ps1](Set-NetworkPrivate.ps1) | 今つながっているネットワークをパブリックからプライベートにする | **検証済み** |
 | [Set-EdgeStartupPages.ps1](Set-EdgeStartupPages.ps1) | [EdgeStartupUrls.txt](EdgeStartupUrls.txt) に書いたURLを Edge の起動時のページにする | **検証済み**(新しいユーザーで確認) |
-| [Set-DisplayScale100.ps1](Set-DisplayScale100.ps1) | ディスプレイの拡大率を 100% にする | **未検証** |
-| [Set-DisplayNeverOff.ps1](Set-DisplayNeverOff.ps1) | ノートPC用: 電源接続時もバッテリー駆動時も画面をオフにしない | **未検証** |
+| [Set-DisplayScale100.ps1](Set-DisplayScale100.ps1) | ディスプレイの拡大率を 100% にする | **検証済み** |
+| [Set-DisplayNeverOff.ps1](Set-DisplayNeverOff.ps1) | ノートPC用: 電源接続時もバッテリー駆動時も画面をオフにしない | **検証済み** |
 | [Set-FirstLogonPrivacy.ps1](Set-FirstLogonPrivacy.ps1) | 初回ログオンのウィザードとアニメーションを出さず、プライバシーの各項目をオフにする | **一部検証**(元の Setup 版でウィザードの抑止は検証済み) |
 | [Set-TaskbarSearchHidden.ps1](Set-TaskbarSearchHidden.ps1) | タスクバーの検索を非表示にする | **未検証** |
 | [Set-StartMenuList.ps1](Set-StartMenuList.ps1) | スタートメニューの「すべて」を一覧表示にする | **検証済み**(新しいユーザーで確認) |
 | [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **検証済み** |
-| [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
+| [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **検証済み** |
 | [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **検証済み**(新しいユーザーで確認) |
 | [Install-Office.ps1](Install-Office.ps1) | Office(64bit・日本語)をサイレントインストール | **未検証** |
 | [Install-ESET.ps1](Install-ESET.ps1) | ESET Endpoint Security をサイレントインストールしてライセンス認証 | **未検証** |
 | [Install-DocuWorks8.ps1](Install-DocuWorks8.ps1) | DocuWorks 8 をサイレントインストール | **未検証** |
-| [Add-TrustedSites.ps1](Add-TrustedSites.ps1) | [TrustedSites.txt](TrustedSites.txt) に書いたサイトを信頼済みサイトに追加(https: のチェックは外す) | **未検証** |
+| [Add-TrustedSites.ps1](Add-TrustedSites.ps1) | [TrustedSites.txt](TrustedSites.txt) に書いたサイトを信頼済みサイトに追加(https: のチェックは外す) | **検証済み** |
 | [Add-Printers.ps1](Add-Printers.ps1) | [Printers.csv](Printers.csv) に書いたネットワークプリンター(富士フイルム / 富士ゼロックス)をまとめて追加 | **未検証** |
 | [Set-PrintersMonochrome.ps1](Set-PrintersMonochrome.ps1) | DocuCentre / Apeos のプリンターを全部、既定を白黒にする | **未検証** |
 | [Set-DefaultPrinterDocuWorks.ps1](Set-DefaultPrinterDocuWorks.ps1) | 通常使うプリンターを DocuWorks Printer にする | **未検証** |
@@ -31,7 +31,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [New-ScanFolder.ps1](New-ScanFolder.ps1) | スキャンの保存先 `C:\Users\ユーザー名\scan` を作り、Everyone フルコントロールで共有 | **未検証** |
 | [Install-HPDrivers.ps1](Install-HPDrivers.ps1) | HPのPC: HP Image Assistant で足りないドライバーなどをまとめて入れる | **未検証** |
 | [コワークストレージ(メモ)](#コワークストレージメモ) | スクリプトなし。インストール方法の調べたメモだけ | — |
-| [Remove-Apps.ps1](Remove-Apps.ps1) | [RemoveApps.txt](RemoveApps.txt) に書いたアプリ(OneDrive など)をまとめてアンインストール | **未検証** |
+| [Remove-Apps.ps1](Remove-Apps.ps1) | [RemoveApps.txt](RemoveApps.txt) に書いたアプリ(OneDrive など)をまとめてアンインストール | **検証済み** |
 
 ## 実行のしかた(共通)
 
