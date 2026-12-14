@@ -38,7 +38,7 @@ PCキッティング用のPowerShellスクリプト集です。Excelのセット
 
 - ブラウザ: https://toolshed47f.github.io/PC_Kitting/
 - PowerShell(文章だけ): `irm https://toolshed47f.github.io/PC_Kitting/readme.txt`
-  - `readme.txt` はこの説明書(README.md)と同じ中身のテキスト版。README.md を直したら readme.txt も同じ内容にする
+  - `readme.txt` はこの説明書(README.md)から記号を外したテキスト版。README.md を直したら readme.txt も作り直す
 
 ## 実行のしかた(共通)
 
