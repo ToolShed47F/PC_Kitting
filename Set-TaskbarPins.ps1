@@ -71,7 +71,7 @@ try {
     $xml | Set-Content -Path $XML_PATH -Encoding UTF8 -ErrorAction Stop
     Write-Host "[OK] $XML_PATH を作成しました" -ForegroundColor Green
 
-    New-Item -Path $POLICY_KEY -Force -ErrorAction Stop | Out-Null
+    if (-not (Test-Path -LiteralPath $POLICY_KEY)) { New-Item -Path $POLICY_KEY -Force -ErrorAction Stop | Out-Null }  # 既にあるキーに -Force を付けると中身が消えるので、無いときだけ作る
     Set-ItemProperty -Path $POLICY_KEY -Name StartLayoutFile -Value $XML_PATH -Type ExpandString -ErrorAction Stop
     Set-ItemProperty -Path $POLICY_KEY -Name LockedStartLayout -Value ([int]$lock) -Type DWord -ErrorAction Stop
     Write-Host "[OK] ポリシーを設定しました(ロック: $(if ($lock) { 'あり' } else { 'なし' }))" -ForegroundColor Green

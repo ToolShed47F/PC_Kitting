@@ -40,7 +40,7 @@ function Read-YesNo([string]$Message) {
 }
 
 function Set-ScreenSaverValues([string]$KeyPath) {
-    New-Item -Path $KeyPath -Force -ErrorAction Stop | Out-Null
+    if (-not (Test-Path -LiteralPath $KeyPath)) { New-Item -Path $KeyPath -Force -ErrorAction Stop | Out-Null }  # 既にあるキーに -Force を付けると中身が消えるので、無いときだけ作る
     foreach ($name in $values.Keys) {
         Set-ItemProperty -Path $KeyPath -Name $name -Value $values[$name] -Type String -ErrorAction Stop
     }

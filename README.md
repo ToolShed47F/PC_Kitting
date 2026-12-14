@@ -12,6 +12,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **未検証** |
 | [Install-Office.ps1](Install-Office.ps1) | Office(64bit・日本語)をサイレントインストール | **未検証** |
 | [Install-DocuWorks8.ps1](Install-DocuWorks8.ps1) | DocuWorks 8 をサイレントインストール | **未検証** |
+| [Add-TrustedSites.ps1](Add-TrustedSites.ps1) | [TrustedSites.txt](TrustedSites.txt) に書いたサイトを信頼済みサイトに追加(https: のチェックは外す) | **未検証** |
 | [Remove-Apps.ps1](Remove-Apps.ps1) | [RemoveApps.txt](RemoveApps.txt) に書いたアプリ(OneDrive など)をまとめてアンインストール | **未検証** |
 
 ## 実行のしかた(共通)
@@ -197,3 +198,28 @@ Organization=会社名
 ```
 
 参考: [DocuWorks ヘルプ「インストールのカスタマイズ」(9.1)](https://opencds-fb.fujifilm.com/gen/docuworks_aux/v91/help/vie/setup/8_01_01.html)、[DocuWorks 8 ライセンス認証の手順](https://www.fujifilm.com/fb/ja/support/software/document-management/docuworks/info/dw8/002)
+
+## Add-TrustedSites.ps1 — 信頼済みサイトの追加
+
+インターネットオプション →「セキュリティ」→「信頼済みサイト」→「サイト」で登録するのと同じことをします。あわせて「このゾーンのサイトにはすべてサーバーの確認 (https:) を必要とする」の **チェックを外します**。
+
+追加するサイトは [TrustedSites.txt](TrustedSites.txt) に1行に1つ書いておきます。
+
+| 書き方 | 意味 |
+|---|---|
+| `https://www.example.co.jp` | https のときだけ |
+| `http://intra.example.local` | http のときだけ |
+| `www.example.co.jp` | http も https も |
+| `*.example.com` | example.com の下のサイト全部 |
+| `192.168.1.10` | IPアドレス |
+
+1. 追加するサイトを表示
+2. 「追加しますか? (Y/N)」で Y のときだけ追加
+
+信頼済みサイトはユーザーごとの設定なので、スクリーンセーバーと同じく「今のユーザー」と「既定のユーザー」の2か所に書きます。**使用者ユーザーが初めてログオンする前に実行してください。**
+
+| 書き込み先(`HKCU\Software\Microsoft\Windows\CurrentVersion\Internet Settings` の下) | 内容 |
+|---|---|
+| `ZoneMap\Domains\ドメイン\サブドメイン` | 値の名前 `http` / `https` / `*`、データ 2(信頼済みサイト) |
+| `ZoneMap\Ranges\RangeN` | IPアドレスのとき。`:Range` にIP |
+| `Zones\2` の `Flags` | 4 のビットを消す(https: のチェックを外す) |
