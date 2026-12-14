@@ -8,6 +8,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Rename-KittingComputer.ps1](Rename-KittingComputer.ps1) | PC名を変更(ドメイン参加中のPCにも対応) | **未検証** |
 | [New-KittingUsers.ps1](New-KittingUsers.ps1) | 管理者ユーザーと使用者ユーザーを作成 | **未検証** |
 | [Remove-SetupUser.ps1](Remove-SetupUser.ps1) | 作業用ユーザー(設定ユーザー)とプロファイルを削除 | **未検証** |
+| [Set-NetworkPrivate.ps1](Set-NetworkPrivate.ps1) | 今つながっているネットワークをパブリックからプライベートにする | **未検証** |
 | [Set-DisplayNeverOff.ps1](Set-DisplayNeverOff.ps1) | ノートPC用: 電源接続時もバッテリー駆動時も画面をオフにしない | **未検証** |
 | [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **未検証** |
 | [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
@@ -258,4 +259,21 @@ Organization=会社名
 ```powershell
 powercfg /change monitor-timeout-ac 0   # 電源接続時
 powercfg /change monitor-timeout-dc 0   # バッテリー駆動時
+```
+
+## Set-NetworkPrivate.ps1 — ネットワークをプライベートにする
+
+設定 →「ネットワークとインターネット」→ 接続のプロパティ →「ネットワーク プロファイルの種類」を「プライベート ネットワーク」にするのと同じです。
+
+1. 今つながっているネットワークと種類(パブリック / プライベート / ドメイン)を表示
+2. パブリックのものだけを「プライベートにするもの」として表示
+3. 「プライベートにしますか? (Y/N)」で Y のときだけ変更し、変更後の一覧を表示
+
+- 変わるのは **今つながっているネットワークだけ**。あとで初めてつなぐWi-Fiなどは、つないでからもう一度流す
+- ドメインに参加していて「ドメイン」になっているものは変えない(変えられない)
+- 手でやるなら
+
+```powershell
+Get-NetConnectionProfile
+Set-NetConnectionProfile -InterfaceAlias "イーサネット" -NetworkCategory Private
 ```
