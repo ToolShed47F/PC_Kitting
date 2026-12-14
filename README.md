@@ -34,6 +34,12 @@ PCキッティング用のPowerShellスクリプト集です。Excelのセット
 | [コワークストレージ(メモ)](#コワークストレージメモ) | スクリプトなし。インストール方法の調べたメモだけ | — |
 | [Remove-Apps.ps1](Remove-Apps.ps1) | [RemoveApps.txt](RemoveApps.txt) に書いたアプリ(OneDrive など)をまとめてアンインストール | **検証済み** |
 
+## 説明書の見かた
+
+- ブラウザ: https://toolshed47f.github.io/PC_Kitting/
+- PowerShell(文章だけ): `irm https://toolshed47f.github.io/PC_Kitting/readme.txt`
+  - `readme.txt` はこの説明書(README.md)と同じ中身のテキスト版。README.md を直したら readme.txt も同じ内容にする
+
 ## 実行のしかた(共通)
 
 ### 1. GitHub から持ってくる
