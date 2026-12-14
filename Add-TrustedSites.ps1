@@ -46,6 +46,11 @@ function Read-YesNo([string]$Message) {
 
 # 1行を「スキーム」と「ホスト」に分ける
 function ConvertTo-Site([string]$Line) {
+    # about:blank などは Domains\blank に「about」という名前で入る(画面で登録したときと同じ)
+    if ($Line -match '^about:(.+)$') {
+        return [pscustomobject]@{ Text = $Line; Scheme = 'about'; Kind = 'Domain'; Domain = $Matches[1].ToLower(); Sub = '' }
+    }
+
     $scheme = '*'
     $hostName = $Line
     if ($Line -match '^(https?)://(.+)$') {
@@ -72,6 +77,13 @@ function ConvertTo-Site([string]$Line) {
 # 値の名前の * (http と https の両方)がワイルドカード扱いされないよう New-ItemProperty で書く
 function Set-TrustedSites([string]$Root, $Sites) {
     $base = "$Root\Software\Microsoft\Windows\CurrentVersion\Internet Settings"
+
+    # 先に「サーバーの確認 (https:) を必要とする」のチェックを外す(画面の手順と同じ順番)
+    $zoneKey = "$base\Zones\$ZONE_TRUSTED"
+    if (-not (Test-Path -LiteralPath $zoneKey)) { New-Item -Path $zoneKey -Force -ErrorAction Stop | Out-Null }  # 既にあるキーに -Force を付けると中身が消えるので、無いときだけ作る
+    $flags = (Get-ItemProperty -Path $zoneKey -Name Flags -ErrorAction SilentlyContinue).Flags
+    if ($null -eq $flags) { $flags = 0x47 }   # Windows の既定値
+    Set-ItemProperty -Path $zoneKey -Name Flags -Value ($flags -band (-bnot $FLAG_REQUIRE_HTTPS)) -Type DWord -ErrorAction Stop
 
     foreach ($s in $Sites) {
         if ($s.Kind -eq 'Domain') {
@@ -102,13 +114,6 @@ function Set-TrustedSites([string]$Root, $Sites) {
             New-ItemProperty -LiteralPath $key -Name $s.Scheme -Value $ZONE_TRUSTED -PropertyType DWord -Force -ErrorAction Stop | Out-Null
         }
     }
-
-    # 「サーバーの確認 (https:) を必要とする」のチェックを外す
-    $zoneKey = "$base\Zones\$ZONE_TRUSTED"
-    if (-not (Test-Path -LiteralPath $zoneKey)) { New-Item -Path $zoneKey -Force -ErrorAction Stop | Out-Null }  # 既にあるキーに -Force を付けると中身が消えるので、無いときだけ作る
-    $flags = (Get-ItemProperty -Path $zoneKey -Name Flags -ErrorAction SilentlyContinue).Flags
-    if ($null -eq $flags) { $flags = 0x47 }   # Windows の既定値
-    Set-ItemProperty -Path $zoneKey -Name Flags -Value ($flags -band (-bnot $FLAG_REQUIRE_HTTPS)) -Type DWord -ErrorAction Stop
 }
 
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
@@ -138,7 +143,7 @@ $sites | ForEach-Object {
     $s = if ($_.Scheme -eq '*') { 'http と https' } else { $_.Scheme }
     Write-Host ("  {0}  ({1})" -f $_.Text, $s)
 }
-Write-Host '  ＋「サーバーの確認 (https:) を必要とする」のチェックを外す'
+Write-Host '  ※ 先に「サーバーの確認 (https:) を必要とする」のチェックを外してから追加します'
 Write-Host "`n  書き込み先1: 今のユーザー($env:USERNAME)"
 Write-Host '  書き込み先2: 既定のユーザー(このあと初めてログオンするユーザー全員)'
 if (-not (Read-YesNo "`n追加しますか?")) {

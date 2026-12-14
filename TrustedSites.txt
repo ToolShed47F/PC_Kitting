@@ -8,4 +8,5 @@
 #   *.example.com               … example.com の下のサイト全部
 #   192.168.1.10                … IPアドレス(http も https も)
 #   http://192.168.1.10         … IPアドレス(http のときだけ)
+#   about:blank                 … about: で始まるもの
 
