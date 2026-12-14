@@ -88,7 +88,9 @@ function Set-TrustedSites([string]$Root, $Sites) {
     $template = "HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Internet Settings\TemplatePolicies\$LEVEL_TEMPLATE"
     if (Test-Path -LiteralPath $template) {
         $tk = Get-Item -LiteralPath $template
+        # 雛形には説明文などの文字列の値も入っているので、数値(DWORD)の値だけ写す
         foreach ($name in $tk.GetValueNames()) {
+            if ($tk.GetValueKind($name) -ne [Microsoft.Win32.RegistryValueKind]::DWord) { continue }
             New-ItemProperty -LiteralPath $zoneKey -Name $name -Value $tk.GetValue($name) -PropertyType DWord -Force -ErrorAction Stop | Out-Null
         }
     } else {
