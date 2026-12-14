@@ -8,6 +8,8 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Rename-KittingComputer.ps1](Rename-KittingComputer.ps1) | PC名を変更(ドメイン参加中のPCにも対応) | **未検証** |
 | [New-KittingUsers.ps1](New-KittingUsers.ps1) | 管理者ユーザーと使用者ユーザーを作成 | **未検証** |
 | [Remove-SetupUser.ps1](Remove-SetupUser.ps1) | 作業用ユーザー(設定ユーザー)とプロファイルを削除 | **未検証** |
+| [Set-DefaultPdfAdobe.ps1](Set-DefaultPdfAdobe.ps1) | PDF を開く既定のアプリを Adobe Acrobat Reader にする | **未検証** |
+| [Set-LidCloseNothing.ps1](Set-LidCloseNothing.ps1) | ノートPC用: ふたを閉じたときの動作を「何もしない」にする | **未検証** |
 | [Set-NetworkPrivate.ps1](Set-NetworkPrivate.ps1) | 今つながっているネットワークをパブリックからプライベートにする | **未検証** |
 | [Set-EdgeStartupPages.ps1](Set-EdgeStartupPages.ps1) | [EdgeStartupUrls.txt](EdgeStartupUrls.txt) に書いたURLを Edge の起動時のページにする | **未検証** |
 | [Set-DisplayScale100.ps1](Set-DisplayScale100.ps1) | ディスプレイの拡大率を 100% にする | **未検証** |
@@ -455,6 +457,34 @@ HPImageAssistant.exe /Operation:Analyze /Category:Drivers /Selection:All /Action
 - くわしい結果は `C:\ProgramData\Kitting\HPIA\Report` に出る
 
 参考: [HP Image Assistant ユーザーガイド](https://ftp.ext.hp.com/pub/caps-softpaq/cmit/whitepapers/HPIAUserGuide.pdf)
+
+## Set-DefaultPdfAdobe.ps1 — PDF の既定のアプリを Adobe に
+
+設定 →「アプリ」→「既定のアプリ」で `.pdf` を Adobe Acrobat Reader にするのと同じです。
+
+1. Adobe が入っているか確認(入っていなければ止まる)
+2. 「設定しますか? (Y/N)」で Y のときだけ設定
+
+- Windows の決まりで、既定のアプリはスクリプトから今のユーザーに直接は変えられない。そのため Microsoft 公式の方法(DISM の既定のアプリの関連付け)を使う
+- 今の関連付けを書き出して `.pdf` だけ Adobe に書き換え、読み込ませる(ほかの関連付けはそのまま)
+- 効くのは **このあと初めてログオンするユーザー**。Adobe を入れたあと、使用者ユーザーが初めてログオンする **前** に流す
+- 今のユーザーやログオン済みのユーザーは、画面から設定する
+
+## Set-LidCloseNothing.ps1 — ふたを閉じたときの動作(ノートPC用)
+
+コントロールパネル →「電源オプション」→「カバーを閉じたときの動作の選択」で、「カバーを閉じたときの動作」をバッテリ駆動・電源に接続の両方とも「何もしない」にするのと同じです。
+
+1. 今の設定(電源接続時 / バッテリー駆動時)を表示
+2. 「設定しますか? (Y/N)」で Y のときだけ設定し、設定後の値を表示
+
+- 今使っている電源プランに設定する(PC全体に効く)
+- 手でやるなら
+
+```powershell
+powercfg /setacvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0   # 電源接続時
+powercfg /setdcvalueindex SCHEME_CURRENT SUB_BUTTONS LIDACTION 0   # バッテリー駆動時
+powercfg /setactive SCHEME_CURRENT
+```
 
 ## コワークストレージ(メモ)
 
