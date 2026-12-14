@@ -11,6 +11,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
 | [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **未検証** |
 | [Install-Office.ps1](Install-Office.ps1) | Office(64bit・日本語)をサイレントインストール | **未検証** |
+| [Install-DocuWorks8.ps1](Install-DocuWorks8.ps1) | DocuWorks 8 をサイレントインストール | **未検証** |
 | [Remove-Apps.ps1](Remove-Apps.ps1) | [RemoveApps.txt](RemoveApps.txt) に書いたアプリ(OneDrive など)をまとめてアンインストール | **未検証** |
 
 ## 実行のしかた(共通)
@@ -167,3 +168,32 @@ winget list
 ```
 
 - OneDrive は、ユーザー作成(New-KittingUsers.ps1)の **後**、使用者ユーザーが初めてログオンする **前** に流すと、使用者に入らない
+
+## Install-DocuWorks8.ps1 — DocuWorks 8 のインストール
+
+DocuWorks の「インストールのカスタマイズ」の仕組み(Setup.exe と同じフォルダに `dw.ini` を置くと、その内容でインストールする)を使います。
+
+1. Setup.exe のあるフォルダを入力(共有フォルダでもよい。`-SourcePath` で先に指定も可)
+2. シリアル番号、使用者名、会社名を入力(シリアル番号を空にするとトライアル版になる)
+3. 内容を表示 →「インストールしますか? (Y/N)」で Y のときだけインストール
+4. 終わったら、入ったバージョンを表示
+
+- 媒体を `C:\ProgramData\Kitting\DocuWorks8_setup` にコピーしてから `dw.ini` を書くので、元の媒体は書き換えない。終わったらコピーは消す(シリアル番号を残さない)
+- ライセンス認証は手で行う(スタート →「ライセンス管理画面」)。認証できるのは **8.0.13 以降** なので、媒体が古い場合は新しい版を用意する
+
+書き込む `dw.ini`(Unicodeで保存する決まり):
+
+```ini
+[Install]
+SilentInstall=Y
+
+[Language]
+LID=1041
+
+[UserInfo]
+SerialNumber=DW23-A2xxx-xxxx-xxxx
+Owner=使用者名
+Organization=会社名
+```
+
+参考: [DocuWorks ヘルプ「インストールのカスタマイズ」(9.1)](https://opencds-fb.fujifilm.com/gen/docuworks_aux/v91/help/vie/setup/8_01_01.html)、[DocuWorks 8 ライセンス認証の手順](https://www.fujifilm.com/fb/ja/support/software/document-management/docuworks/info/dw8/002)
