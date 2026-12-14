@@ -11,7 +11,7 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 | [Set-DefaultPdfAdobe.ps1](Set-DefaultPdfAdobe.ps1) | PDF を開く既定のアプリを Adobe Acrobat Reader にする | **未検証** |
 | [Set-LidCloseNothing.ps1](Set-LidCloseNothing.ps1) | ノートPC用: ふたを閉じたときの動作を「何もしない」にする | **未検証** |
 | [Set-NetworkPrivate.ps1](Set-NetworkPrivate.ps1) | 今つながっているネットワークをパブリックからプライベートにする | **検証済み** |
-| [Set-EdgeStartupPages.ps1](Set-EdgeStartupPages.ps1) | [EdgeStartupUrls.txt](EdgeStartupUrls.txt) に書いたURLを Edge の起動時のページにする | **未検証** |
+| [Set-EdgeStartupPages.ps1](Set-EdgeStartupPages.ps1) | [EdgeStartupUrls.txt](EdgeStartupUrls.txt) に書いたURLを Edge の起動時のページにする | **検証済み**(新しいユーザーで確認) |
 | [Set-DisplayScale100.ps1](Set-DisplayScale100.ps1) | ディスプレイの拡大率を 100% にする | **未検証** |
 | [Set-DisplayNeverOff.ps1](Set-DisplayNeverOff.ps1) | ノートPC用: 電源接続時もバッテリー駆動時も画面をオフにしない | **未検証** |
 | [Set-FirstLogonPrivacy.ps1](Set-FirstLogonPrivacy.ps1) | 初回ログオンのウィザードとアニメーションを出さず、プライバシーの各項目をオフにする | **一部検証**(元の Setup 版でウィザードの抑止は検証済み) |
@@ -395,6 +395,7 @@ Edge の設定「Microsoft Edge の起動時」→「これらのページを開
 - Edge の初期設定ファイル(`C:\Program Files (x86)\Microsoft\Edge\Application\initial_preferences`)にURLを書く。PC全体に1つのファイル
 - 効くのは、そのユーザーが **初めて** Edge を開いたとき。**使用者ユーザーが Edge を開く前に** 流す
 - 既に Edge を開いたことがあるユーザーには効かないので、そのユーザーは画面から設定する
+- 自分で開いていなくても、サインインしたときに Edge が裏で自動起動して設定が作られていることがある。スクリプトを流した管理者ユーザーにはまず効かない(確認済み)。使用者ユーザーは、初めてログオンする前に流せば効く
 - 流すたびに一覧ファイルの内容で入れ直しになる(前に登録したURLは消える)
 - 部署ごとに違うなら、一覧ファイルを分けて `-ListPath` で指定する
 
