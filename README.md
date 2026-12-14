@@ -7,6 +7,9 @@ Excelのセットアップ手順を、手順ごとに1本ずつのPowerShellス�
 |---|---|---|
 | [New-KittingUsers.ps1](New-KittingUsers.ps1) | 管理者ユーザーと使用者ユーザーを作成 | **未検証** |
 | [Remove-SetupUser.ps1](Remove-SetupUser.ps1) | 作業用ユーザー(設定ユーザー)とプロファイルを削除 | **未検証** |
+| [Install-AdobeReader.ps1](Install-AdobeReader.ps1) | Adobe Acrobat Reader をサイレントインストール | **未検証** |
+| [Set-BlankScreenSaver.ps1](Set-BlankScreenSaver.ps1) | スクリーンセーバーをブランク15分・ロックありにする | **未検証** |
+| [Set-TaskbarPins.ps1](Set-TaskbarPins.ps1) | タスクバーをエクスプローラーとEdgeだけにする | **未検証** |
 
 ## 実行のしかた(共通)
 
@@ -61,4 +64,46 @@ Set-ExecutionPolicy -Scope Process Bypass
 
 ```powershell
 Get-CimInstance Win32_UserProfile | Where-Object LocalPath -like "*設定ユーザー*" | Remove-CimInstance
+```
+
+## Install-AdobeReader.ps1 — Adobe Reader のインストール
+
+インターネット接続が必要です。winget で PC全体(全ユーザー)に入れます。
+
+1. 既に入っていれば何もせずに終了
+2. 「インストールしますか? (Y/N)」で Y のときだけインストール(画面は出ない。数分かかる)
+3. 最後に入ったバージョンを表示
+
+- winget が無いと言われたら、Microsoft Store で「アプリ インストーラー」を更新する
+
+## Set-BlankScreenSaver.ps1 — 画面ロック(ブランク 15分)
+
+スクリーンセーバーを「ブランク」、待ち時間15分、「再開時にログオン画面に戻る」にします。
+
+スクリーンセーバーはユーザーごとの設定なので、次の2か所に書き込みます。
+
+- 今ログオンしているユーザー
+- 既定のユーザー(`C:\Users\Default`)… このあと **初めて** ログオンするユーザー全員に引き継がれる
+
+**使用者ユーザーが初めてログオンする前に実行してください。** 一度ログオンしたユーザーには効かないので、その場合はそのユーザーでログオンして実行します。
+
+| 値(`HKCU\Control Panel\Desktop`) | 設定 |
+|---|---|
+| SCRNSAVE.EXE | `C:\Windows\system32\scrnsave.scr`(ブランク) |
+| ScreenSaveActive | 1 |
+| ScreenSaveTimeOut | 900(秒 = 15分) |
+| ScreenSaverIsSecure | 1(再開時にログオン画面に戻る) |
+
+## Set-TaskbarPins.ps1 — タスクバー
+
+`C:\ProgramData\Kitting\taskbar.xml` にタスクバーの内容を書き、ポリシーで指定します(PC全体)。
+
+1. 「ピン留めをロックしますか? (Y/N)」… Y にするとユーザーがピン留めを変えられなくなる
+2. 「設定しますか? (Y/N)」で Y のときだけ設定
+3. 反映はサインアウト/サインイン後(または再起動後)
+
+元に戻す:
+
+```powershell
+Remove-ItemProperty -Path 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\Explorer' -Name StartLayoutFile, LockedStartLayout
 ```
