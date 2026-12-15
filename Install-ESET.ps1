@@ -20,8 +20,7 @@ $LOG_PATH    = Join-Path $PSScriptRoot 'log\eset_install.log'   # このスク�
 $CONFIG_PATH = Join-Path $PSScriptRoot 'eset.txt'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
-    exit $Code
+    exit $Code   # 自動化のため、Enter 待ちはしない
 }
 
 function Read-YesNo([string]$Message) {
