@@ -1,0 +1,25 @@
+<!-- Office展開ツールの設定ファイルの見本(Microsoft 365 Apps for business / 64ビット / 日本語) -->
+<!-- Business Standard / Premium も同じ製品ID(O365BusinessRetail)なので、この XML のままでよい -->
+<!-- Install-Office.ps1 では office.txt の ConfigPath にこの XML の場所を書く。SourcePath を書かなければ、Office 本体は setup.exe と同じフォルダに置く -->
+<!-- 手で実行するなら: setup.exe /download この.xml(最初の1回) → setup.exe /configure この.xml -->
+<Configuration>
+  <!-- 64ビット。32ビット版が入っていたら64ビットに入れ替える -->
+  <Add OfficeClientEdition="64" Channel="Current" MigrateArch="TRUE">
+    <!-- 製品: Business は O365BusinessRetail / E3・E5 は O365ProPlusRetail / LTSC 2024 は ProPlus2024Volume(Channel="PerpetualVL2024") -->
+    <Product ID="O365BusinessRetail">
+      <Language ID="ja-jp" />
+      <!-- 入れないアプリ -->
+      <ExcludeApp ID="Teams" />
+      <ExcludeApp ID="Groove" />
+      <ExcludeApp ID="OneDrive" />
+    </Product>
+  </Add>
+  <!-- 古いMSI版のOfficeを消す -->
+  <RemoveMSI />
+  <!-- 自動更新 -->
+  <Updates Enabled="TRUE" Channel="Current" />
+  <!-- 画面を出さない。使用許諾に自動で同意 -->
+  <Display Level="None" AcceptEULA="TRUE" />
+  <!-- Officeが開いていても強制的に閉じて進める -->
+  <Property Name="FORCEAPPSHUTDOWN" Value="TRUE" />
+</Configuration>
