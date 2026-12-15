@@ -9,12 +9,18 @@
 
 .EXAMPLE
     .\Install-DocuWorks8.ps1
+    同じフォルダに serial.txt があればそこから Serial と SourcePath を読み、対話なしで実行する。
 
 .EXAMPLE
     .\Install-DocuWorks8.ps1 -SourcePath '\\fileserver\soft\DocuWorks8'
+    媒体の場所を引数で渡す(serial.txt の SourcePath より優先)。
 
 .NOTES
     管理者として開いたPowerShellで実行すること。
+    設定は同じフォルダの serial.txt に「キー=値」で書く(書式は serial.sample.txt を参照):
+        Serial=...        シリアル番号(空ならトライアル版)
+        SourcePath=...    Setup.exe のあるフォルダ(共有フォルダも可)
+    serial.txt があれば対話なしで実行する(無人実行向け)。無ければ手入力に切り替わる。
     dw.ini の書き方は DocuWorks の管理者向けヘルプ「インストールのカスタマイズ」による。
 #>
 param(
@@ -35,35 +41,50 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 
 Write-Host '=== DocuWorks 8 のインストール ===' -ForegroundColor Cyan
 
-# 1. インストール媒体の場所
-while ($true) {
-    if (-not $SourcePath) {
-        $SourcePath = (Read-Host 'Setup.exe のあるフォルダ(共有フォルダも可)').Trim().Trim('"')
+# 設定ファイル(スクリプトと同じフォルダの serial.txt)から Serial と SourcePath を読む。
+#   書式は「キー=値」。# で始まる行と空行は無視。値の前後の空白と引用符は除去する。
+#   設定ファイルがあれば対話なし(無人実行向け)。無ければ手入力に切り替える。
+#   -SourcePath 引数があれば設定ファイルより優先。
+#   ※ serial.txt には本物のシリアルを書くので取り扱いに注意(GitHub等の公開先に置かないこと)。
+$cfg = @{}
+$cfgFile = Join-Path $PSScriptRoot 'serial.txt'
+$cfgExists = Test-Path $cfgFile
+if ($cfgExists) {
+    Get-Content -Path $cfgFile -ErrorAction SilentlyContinue | ForEach-Object {
+        $line = $_.Trim()
+        if (-not $line -or $line -match '^#') { return }
+        if ($line -match '^([^=]+?)\s*=\s*(.*)$') {
+            $cfg[$Matches[1].Trim().ToLower()] = $Matches[2].Trim().Trim('"')
+        }
     }
-    if ($SourcePath -and (Test-Path (Join-Path $SourcePath 'Setup.exe'))) { break }
-    Write-Host "  $SourcePath に Setup.exe がありません。" -ForegroundColor Yellow
-    $SourcePath = ''
 }
 
-# 2. シリアル番号
-#    スクリプトと同じフォルダの serial.txt(1行目の非コメント行)を優先して読む。
-#    無ければ、または不正ならプロンプトに切り替える。
-#    ※ serial.txt には本物のシリアルを書くので取り扱いに注意(GitHub等の公開先に置かないこと)。
-$serial = ''
-$serialFile = Join-Path $PSScriptRoot 'serial.txt'
-if (Test-Path $serialFile) {
-    $serial = (Get-Content -Path $serialFile -ErrorAction SilentlyContinue |
-               Where-Object { $_.Trim() -and $_.Trim() -notmatch '^#' } |
-               Select-Object -First 1)
-    $serial = "$serial".Trim()
-    if ($serial -and $serial -notmatch '^[A-Za-z0-9-]+$') {
-        Write-Host '  serial.txt のシリアルが不正です(英数字とハイフンのみ)。入力に切り替えます。' -ForegroundColor Yellow
-        $serial = ''
-    } elseif ($serial) {
-        Write-Host '  シリアル番号を serial.txt から読み込みました。' -ForegroundColor Green
+# 1. インストール媒体の場所(引数 > 設定ファイル > 手入力)
+if (-not $SourcePath -and $cfg['sourcepath']) { $SourcePath = $cfg['sourcepath'] }
+if (-not ($SourcePath -and (Test-Path (Join-Path $SourcePath 'Setup.exe')))) {
+    if ($cfgExists) {
+        Write-Host "[NG] Setup.exe が見つかりません: $SourcePath" -ForegroundColor Red
+        Write-Host '     serial.txt の SourcePath を確認してください。' -ForegroundColor Red
+        Exit-Script 1
+    }
+    while ($true) {
+        $SourcePath = (Read-Host 'Setup.exe のあるフォルダ(共有フォルダも可)').Trim().Trim('"')
+        if ($SourcePath -and (Test-Path (Join-Path $SourcePath 'Setup.exe'))) { break }
+        Write-Host "  $SourcePath に Setup.exe がありません。" -ForegroundColor Yellow
     }
 }
-if (-not $serial) {
+
+# 2. シリアル番号(設定ファイル > 手入力。設定ファイルがあれば対話しない。空ならトライアル版)
+$serial = ''
+if ($cfgExists) {
+    $serial = "$($cfg['serial'])".Trim()
+    if ($serial -and $serial -notmatch '^[A-Za-z0-9-]+$') {
+        Write-Host '[NG] serial.txt の Serial が不正です(英数字とハイフンのみ)。' -ForegroundColor Red
+        Exit-Script 1
+    }
+    if ($serial) { Write-Host '  シリアル番号を serial.txt から読み込みました。' -ForegroundColor Green }
+    else         { Write-Host '  シリアル番号なし(トライアル版)で続行します。' -ForegroundColor Yellow }
+} else {
     while ($true) {
         $serial = (Read-Host 'シリアル番号(DocuWorks 8 正規版は DW23-A2 で始まる。Enterだけならトライアル版)').Trim()
         if (-not $serial -or $serial -match '^[A-Za-z0-9-]+$') { break }
