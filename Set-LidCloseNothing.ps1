@@ -23,7 +23,8 @@ function Exit-Script([int]$Code) {
 
 # 今の「ふたを閉じたときの動作」を [AC, DC] で返す
 function Get-LidAction {
-    $out = powercfg /query SCHEME_CURRENT SUB_BUTTONS LIDACTION
+    # /query は非表示の設定を出さないため、非表示も出す /qh を使う
+    $out = powercfg /qh SCHEME_CURRENT SUB_BUTTONS LIDACTION
     # 出力の最後の2つの 0x.. が「電源接続時」「バッテリー駆動時」の値
     $hex = @($out | Select-String -Pattern '0x[0-9a-fA-F]{8}' -AllMatches |
              ForEach-Object { $_.Matches } | ForEach-Object { $_.Value })
@@ -44,6 +45,9 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 }
 
 Write-Host '=== ふたを閉じたときの動作を「何もしない」にする ===' -ForegroundColor Cyan
+
+# 機種によって非表示になっている「カバーを閉じたときの動作」を、コントロールパネルにも表示させる
+powercfg -attributes SUB_BUTTONS 5ca83367-6e45-459f-a27b-476b1d01c936 -ATTRIB_HIDE | Out-Null
 
 $before = Get-LidAction
 if (-not $before) {
