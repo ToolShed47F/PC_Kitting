@@ -3,21 +3,28 @@
     キッティング用: Office(64bit、日本語)を Office展開ツールでサイレントインストールする。
 
 .DESCRIPTION
-    ライセンスの種類を聞いて、設定ファイル(Office-configuration.xml)を作り、
+    ライセンスの種類から設定ファイル(Office-configuration.xml)を作り、
     setup.exe /configure で画面を出さずにインストールする。
+    office.txt に SourcePath を書いておくと、Office 本体をネットから落とさず、そのフォルダから入れる。
+    そのフォルダには、先に -Download を付けて1回だけ実行して、Office 本体を落としておく。
 
 .EXAMPLE
-    .\Install-Office.ps1
+    .\Install-Office.ps1             # インストール
+    .\Install-Office.ps1 -Download   # 最初の1回だけ: Office 本体を SourcePath に落とす(インストールはしない)
 
 .NOTES
-    管理者として開いたPowerShellで実行すること。インターネット接続が必要。
+    管理者として開いたPowerShellで実行すること。
+    SourcePath が空ならインストールのたびにネットから落とす。SourcePath を使うなら、-Download のときだけネットが必要。
     このスクリプトと同じフォルダの office.txt(office.sample.txt をコピーして作る)から読む:
-      SetupPath  … Office展開ツールの setup.exe の場所(空なら同じフォルダの setup.exe)
+      SetupPath  … Office展開ツールの setup.exe の場所(必須。空なら止まる)
+      SourcePath … 落としておいた Office 本体を置くフォルダ(USB や \\サーバー\共有 も可。空ならネットから)
       License    … ライセンスの種類 1/2/3(空なら実行時に聞く)
       ProductKey … License=3 のときのプロダクトキー(空なら KMS で認証)
 #>
+param(
+    [switch]$Download   # 付けると、Office 本体を SourcePath に落とすだけ(インストールはしない)
+)
 
-$SETUP_EXE   = Join-Path $PSScriptRoot 'setup.exe'      # office.txt で指定が無いときに使う場所
 $SETTING_TXT = Join-Path $PSScriptRoot 'office.txt'
 $CONFIG_XML  = Join-Path $PSScriptRoot 'Office-configuration.xml'
 
@@ -45,22 +52,38 @@ if (Test-Path $SETTING_TXT) {
     }
 }
 
-# setup.exe の場所(相対パスならこのスクリプトのフォルダから見た場所)
-if ($setting['SetupPath']) {
-    $v = $setting['SetupPath']
-    if (-not [IO.Path]::IsPathRooted($v)) { $v = Join-Path $PSScriptRoot $v }
-    $SETUP_EXE = $v
+# setup.exe の場所(必須。相対パスならこのスクリプトのフォルダから見た場所)
+#   同じフォルダにほかのツールの setup.exe があっても取り違えないよう、勝手には探さない
+$SETUP_EXE = $setting['SetupPath']
+if (-not $SETUP_EXE) {
+    Write-Host "[NG] office.txt に SetupPath が書かれていません: $SETTING_TXT" -ForegroundColor Red
+    Write-Host '     office.sample.txt を office.txt という名前でコピーして、Office展開ツールの setup.exe の場所を書いてください。' -ForegroundColor Red
+    Exit-Script 1
 }
+if (-not [IO.Path]::IsPathRooted($SETUP_EXE)) { $SETUP_EXE = Join-Path $PSScriptRoot $SETUP_EXE }
 
 if (-not (Test-Path $SETUP_EXE -PathType Leaf)) {
     Write-Host "setup.exe が見つかりません: $SETUP_EXE" -ForegroundColor Red
     Write-Host 'Microsoftのサイトで「Office 展開ツール」をダウンロードして実行し、' -ForegroundColor Red
-    Write-Host '出てきた setup.exe の場所を office.txt の SetupPath に書いてください' -ForegroundColor Red
-    Write-Host '(office.sample.txt を office.txt という名前でコピーして使う)。' -ForegroundColor Red
+    Write-Host '出てきた setup.exe の場所を office.txt の SetupPath に書いてください。' -ForegroundColor Red
     Exit-Script 1
 }
 $SETUP_EXE = (Resolve-Path $SETUP_EXE).Path
 Write-Host "setup.exe: $SETUP_EXE"
+
+# Office 本体を置くフォルダ(相対パスならこのスクリプトのフォルダから見た場所)
+$source = $setting['SourcePath']
+if ($source -and -not [IO.Path]::IsPathRooted($source)) { $source = Join-Path $PSScriptRoot $source }
+if ($Download -and -not $source) {
+    Write-Host '[NG] -Download を使うときは、office.txt の SourcePath に落とし先のフォルダを書いてください。' -ForegroundColor Red
+    Exit-Script 1
+}
+if ($source -and -not $Download -and -not (Test-Path (Join-Path $source 'Office\Data'))) {
+    Write-Host "[NG] SourcePath に Office 本体がありません: $source" -ForegroundColor Red
+    Write-Host '     先に .\Install-Office.ps1 -Download を実行して、Office 本体を落としておいてください。' -ForegroundColor Red
+    Exit-Script 1
+}
+if ($source) { Write-Host "Office 本体の場所: $source" }
 
 # 1. ライセンスの種類(office.txt の License。空なら聞く)
 $choice = "$($setting['License'])".Trim()
@@ -91,9 +114,12 @@ switch ($choice) {
           } }
 }
 
-$pidAttr = if ($pidKey) { " PIDKEY=`"$pidKey`"" } else { '' }
+if ($Download) { $pidKey = '' }   # 落とすだけならキーはいらない
+$pidAttr    = if ($pidKey) { " PIDKEY=`"$pidKey`"" } else { '' }
+$sourceAttr = if ($source) { " SourcePath=`"$source`"" } else { '' }
 
 # 2. 設定ファイルの中身
+#   SourcePath               … Office 本体の場所(書いたときだけ。-Download では落とし先、インストールではここから入れる)
 #   OfficeClientEdition="64" … 64ビット
 #   MigrateArch="TRUE"       … 32ビット版が入っていたら64ビットに入れ替える
 #   ExcludeApp               … 入れないアプリ(Teams、OneDrive、OneDrive for Business の古い同期アプリ)
@@ -102,7 +128,7 @@ $pidAttr = if ($pidKey) { " PIDKEY=`"$pidKey`"" } else { '' }
 #   FORCEAPPSHUTDOWN         … Officeが開いていても強制的に閉じて進める
 $xml = @"
 <Configuration>
-  <Add OfficeClientEdition="64" Channel="$channel" MigrateArch="TRUE">
+  <Add$sourceAttr OfficeClientEdition="64" Channel="$channel" MigrateArch="TRUE">
     <Product ID="$productId"$pidAttr>
       <Language ID="ja-jp" />
       <ExcludeApp ID="Teams" />
@@ -117,6 +143,23 @@ $xml = @"
 </Configuration>
 "@
 
+# -Download: Office 本体を SourcePath に落として終わり
+if ($Download) {
+    New-Item -Path $source -ItemType Directory -Force | Out-Null
+    $xml | Set-Content -Path $CONFIG_XML -Encoding UTF8
+    Write-Host "`n--- Office 本体をダウンロードします(インストールはしません) ---" -ForegroundColor Cyan
+    Write-Host "  製品: $label($productId)/ 64ビット / 日本語"
+    Write-Host "  落とし先: $source"
+    Write-Host 'ダウンロード中です(数GBあるので時間がかかります)...'
+    $p = Start-Process -FilePath $SETUP_EXE -ArgumentList '/download', "`"$CONFIG_XML`"" -Wait -PassThru
+    if ($p.ExitCode -eq 0) {
+        Write-Host '[OK] Office 本体をダウンロードしました。各PCではオプションなしで実行すればここから入ります' -ForegroundColor Green
+        Exit-Script 0
+    }
+    Write-Host "[NG] ダウンロードに失敗しました(終了コード: $($p.ExitCode))" -ForegroundColor Red
+    Exit-Script 1
+}
+
 # 3. 確認
 Write-Host "`n--- この内容でインストールします ---" -ForegroundColor Cyan
 Write-Host "  製品: $label($productId)"
@@ -127,7 +170,9 @@ Write-Host '  ※ 開いているOfficeは強制的に閉じます'
 # 4. 設定ファイルを書いて実行
 $xml | Set-Content -Path $CONFIG_XML -Encoding UTF8
 Write-Host "設定ファイルを作成しました: $CONFIG_XML"
-Write-Host 'インストール中です(ダウンロードがあるので10分以上かかることがあります)...'
+if ($source) { Write-Host "  Office 本体: $source から入れる(ネットからは落とさない)" }
+if ($source) { Write-Host 'インストール中です(数分〜10分ほどかかります)...' }
+else         { Write-Host 'インストール中です(ダウンロードがあるので10分以上かかることがあります)...' }
 
 $p = Start-Process -FilePath $SETUP_EXE -ArgumentList '/configure', "`"$CONFIG_XML`"" -Wait -PassThru
 
