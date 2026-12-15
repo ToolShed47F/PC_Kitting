@@ -1,0 +1,22 @@
+# Office 設定ファイルのサンプル(Install-Office.ps1 用)
+#
+# 使い方:
+#   1. このファイルを同じフォルダに office.txt という名前でコピーする
+#   2. 下の3行を書き換える
+#   3. Install-Office.ps1 を実行すると office.txt から自動で読み込む
+#
+# 注意:
+#   - office.txt は .gitignore 済み(プロダクトキーを書くことがあるので、コミットしないこと)。
+#   - "#" で始まる行と空行は無視される。
+#   - SetupPath: Office展開ツールの setup.exe の場所。相対パスならスクリプトのフォルダから見た場所。
+#                空なら、スクリプトと同じフォルダの setup.exe を使う。
+#                Microsoft 365 ポータルの OfficeSetup.exe ではなく、「Office 展開ツール」を実行して出てくるもの。
+#   - License:   ライセンスの種類。空なら実行時に聞く。
+#                1 = Microsoft 365 Apps for business / Business Standard / Premium
+#                2 = Microsoft 365 E3 / E5 など(エンタープライズ)
+#                3 = Office LTSC 2024(買い切りのボリュームライセンス)
+#   - ProductKey: License=3 のときだけ使う MAK キー。空なら KMS で認証。1 と 2 では使わない(インストール後にアカウントでサインイン)。
+
+SetupPath=C:\Install\setup.exe
+License=1
+ProductKey=
