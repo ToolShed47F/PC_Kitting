@@ -7,3 +7,14 @@ Expand-Archive "$env:USERPROFILE\Downloads\pckitting.zip" -DestinationPath "$env
 # ネットから落としたファイルには「インターネットから来た」という印(Zone.Identifier)が付き、
 # PS1 を実行すると警告が出たり止まったりする。展開したフォルダの中を全部まとめて印を消す。
 Get-ChildItem "$env:USERPROFILE\Downloads\pckitting" -Recurse -File | Unblock-File
+
+
+# プロキシを使っているかを確認するコマンド
+
+# 設定アプリ(「ネットワークとインターネット」→「プロキシ」)のプロキシ。ログインしているユーザーごとの設定。
+# ProxyEnable が 1 なら手動のプロキシがオンで、ProxyServer にそのアドレスが入っている。
+# AutoConfigURL に何か入っていれば、自動設定のスクリプトを使っている。
+Get-ItemProperty "HKCU:\Software\Microsoft\Windows\CurrentVersion\Internet Settings" | Select-Object ProxyEnable, ProxyServer, AutoConfigURL
+
+# Windows Update など、裏で動くサービス用のプロキシ(WinHTTP)。PC全体の設定。
+netsh winhttp show proxy
