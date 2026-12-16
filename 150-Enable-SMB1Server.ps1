@@ -1,12 +1,14 @@
 ﻿<#
 .SYNOPSIS
-    SMB1.0 の「サーバー」機能だけを有効化する(クライアントは有効化しない)。
+    SMB1.0 の「サーバー」機能だけを有効化する(クライアントと自動削除はオフにする)。
 
 .DESCRIPTION
     SMB1 でしか通信できない旧機器・旧サーバーに接続する必要がある場合向け。
     手動でレジストリを書き換えず、公式コマンドだけで構成する:
       1) オプション機能「SMB 1.0/CIFS File Sharing Support」のサーバー部分を有効化
-         (-All で親 SMB1Protocol も依存として有効化。クライアントは触らない)
+         (-All で親 SMB1Protocol も依存として有効化)
+         親を有効にするとクライアントと自動削除も一緒にオンになるので、そのあとその2つをオフに戻す。
+         結果、「Windows の機能」ではサーバーだけにチェックが入った状態になる。
       2) Set-SmbServerConfiguration でサーバーの SMB1 プロトコルを有効化(LanmanServer)
     1) の機能導入は再起動が必要。機能導入直後(再起動前)は 2) がエラー(1243)に
     なるため、その場合は「再起動後に反映」として続行する。再起動後にもう一度実行すると
@@ -37,7 +39,7 @@ Write-Host '=== SMB1.0 サーバーを有効化 ===' -ForegroundColor Cyan
 
 $needRestart = $false
 
-# 1) オプション機能のサーバー部分を有効化(クライアントは触らない)
+# 1) オプション機能のサーバー部分を有効化
 try {
     $feat = Get-WindowsOptionalFeature -Online -FeatureName SMB1Protocol-Server
     if ($feat.State -ne 'Enabled') {
@@ -50,6 +52,21 @@ try {
 } catch {
     Write-Host "[NG] 機能の有効化に失敗しました: $($_.Exception.Message)" -ForegroundColor Red
     Exit-Script 1
+}
+
+# 1') 親と一緒にオンになるクライアントと自動削除をオフに戻す(サーバーだけにする)
+foreach ($off in 'SMB1Protocol-Client', 'SMB1Protocol-Deprecation') {
+    try {
+        $f = Get-WindowsOptionalFeature -Online -FeatureName $off
+        if ($f.State -ne 'Disabled') {
+            Write-Host "$off をオフにします..."
+            $r = Disable-WindowsOptionalFeature -Online -FeatureName $off -NoRestart
+            if ($r.RestartNeeded) { $needRestart = $true }
+        }
+    } catch {
+        Write-Host "[NG] $off をオフにできませんでした: $($_.Exception.Message)" -ForegroundColor Red
+        Exit-Script 1
+    }
 }
 
 # 2) サーバーの SMB1 プロトコルを有効化
@@ -65,7 +82,7 @@ try {
 
 # 結果(FeatureName は配列不可。1件ずつ取得する)
 Write-Host "`n--- 結果 ---" -ForegroundColor Cyan
-foreach ($n in 'SMB1Protocol', 'SMB1Protocol-Server', 'SMB1Protocol-Client') {
+foreach ($n in 'SMB1Protocol', 'SMB1Protocol-Server', 'SMB1Protocol-Client', 'SMB1Protocol-Deprecation') {
     $f = Get-WindowsOptionalFeature -Online -FeatureName $n
     '{0,-22}: {1}' -f $f.FeatureName, $f.State | Write-Host
 }
