@@ -1,0 +1,24 @@
+﻿<!-- Office展開ツール(ODT)の設定ファイル。Microsoft 365 Apps for business / 64ビット / 日本語 -->
+<!-- 手で実行するとき: setup.exe と同じフォルダに置いて  setup.exe /configure Office-configuration.xml -->
+<Configuration>
+  <!-- 64ビット。32ビット版が入っていたら64ビットに入れ替える -->
+  <Add OfficeClientEdition="64" Channel="Current" MigrateArch="TRUE">
+    <Product ID="O365BusinessRetail">
+      <Language ID="ja-jp" />
+      <!-- 入れないアプリ(Teams は別に入れる) -->
+      <ExcludeApp ID="Teams" />
+      <ExcludeApp ID="Groove" />
+      <ExcludeApp ID="Lync" />
+      <ExcludeApp ID="OneDrive" />
+      <ExcludeApp ID="OneNote" />
+    </Product>
+  </Add>
+  <!-- 自動更新(マイクロソフトから直接) -->
+  <Updates Enabled="TRUE" Channel="Current" />
+  <!-- 古いMSI版のOfficeを消す -->
+  <RemoveMSI />
+  <!-- 進み具合の画面を出す(操作は不要)。使用許諾に自動で同意 -->
+  <Display Level="Full" AcceptEULA="TRUE" />
+  <!-- Officeが開いていても閉じて進める -->
+  <Property Name="FORCEAPPSHUTDOWN" Value="TRUE" />
+</Configuration>
