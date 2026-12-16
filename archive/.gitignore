@@ -1,0 +1,6 @@
+# ESET のライセンスキー(本物はコミットしない。eset.sample.txt のみ追跡)
+eset.txt
+# ESET のインストールログ(失敗時に残る。ライセンスキーが書かれることがある)
+log/
+# Office の設定(プロダクトキーを書くことがある。office.sample.txt のみ追跡)
+office.txt

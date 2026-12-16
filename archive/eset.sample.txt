@@ -1,0 +1,16 @@
+# ESET 設定ファイルのサンプル(Install-ESET.ps1 用)
+#
+# 使い方:
+#   1. このファイルを同じフォルダに eset.txt という名前でコピーする
+#   2. 下の2行を書き換える
+#   3. Install-ESET.ps1 を実行すると eset.txt から自動で読み込む
+#
+# 注意:
+#   - eset.txt は .gitignore 済み。本物のライセンスキーはコミットしないこと。
+#   - "#" で始まる行と空行は無視される。
+#   - InstallerPath は .msi か .exe。相対パスならスクリプトのフォルダから見た場所になる。
+#     MSI なら画面なしでインストールと認証まで行う。EXE ならインストーラーの画面が開く。
+#   - LicenseKey を空にすると、認証はインストール後に画面から行う。
+
+InstallerPath=C:\Install\ees_nt64.msi
+LicenseKey=XXXX-XXXX-XXXX-XXXX-XXXX

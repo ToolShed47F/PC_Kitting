@@ -1,0 +1,20 @@
+# Office 設定ファイルのサンプル(Install-Office.ps1 用)
+#
+# 使い方:
+#   1. このファイルを同じフォルダに office.txt という名前でコピーする
+#   2. 下の2行を書き換える
+#   3. Install-Office.ps1 を実行すると office.txt から自動で読み込む
+#
+# 注意:
+#   - office.txt は .gitignore 済み。
+#   - "#" で始まる行と空行は無視される。
+#   - 相対パスなら、スクリプトのフォルダから見た場所になる(例: Office\setup.exe)。
+#   - SetupPath:  Office展開ツールの setup.exe の場所(必須)。
+#                 Microsoft 365 ポータルの OfficeSetup.exe ではなく、「Office 展開ツール」を実行して出てくるもの。
+#   - ConfigPath: 設定ファイル(XML)の場所(必須)。製品・言語・入れないアプリなどはこの XML に書く。
+#                 Office カスタマイズツール(https://config.office.com/)で作るか、Office-configuration.sample.xml を元にする。
+#   - Office 本体は、XML に SourcePath が無ければ setup.exe と同じフォルダに置く。
+#     最初の1回だけ .\Install-Office.ps1 -Download を実行すると、そこに落ちてくる。XML の製品を変えたら落とし直す。
+
+SetupPath=Office\setup.exe
+ConfigPath=Office\configuration.xml
