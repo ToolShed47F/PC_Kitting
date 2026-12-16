@@ -1,0 +1,21 @@
+﻿# Report Viewer のインストーラーの場所を書くファイルのサンプル
+#
+# 使い方:
+#   1. このファイルを同じフォルダに reportviewer.txt という名前でコピーする
+#   2. 下の例を消して、インストーラーの場所を「入れる順に」1行に1つ書く(共有フォルダも可)
+#   3. 85-Install-ReportViewer.ps1 を実行すると、書いた順に画面を出さずに入れる
+#
+# 書き方:
+#   - .msi と .exe のどちらでもよい
+#   - .exe は既定で「/q /norestart」を付けて実行する。違う引数が要るときは「場所 | 引数」と書く
+#   - "#" で始まる行と空行は読まない
+#
+# 注意:
+#   - Report Viewer 2012 / 2015 は、先に SQLSysClrTypes.msi(Microsoft System CLR Types for SQL Server)が要る。
+#     手順書でそれも一緒にクリックしているなら、ReportViewer.msi より上に書く
+#
+# 例(場所は実際のものに書き換える):
+\\fileserver\soft\ReportViewer\SQLSysClrTypes.msi
+\\fileserver\soft\ReportViewer\ReportViewer.msi
+# .exe で引数を変えるときの例:
+# \\fileserver\soft\ReportViewer\ReportViewer.exe | /q
