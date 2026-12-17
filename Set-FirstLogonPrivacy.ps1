@@ -60,7 +60,6 @@ $OLD_MACHINE_POLICIES = @(
 $OLD_USER_POLICY = @('Software\Policies\Microsoft\Windows\CloudContent', 'DisableTailoredExperiencesWithDiagnosticData')
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
