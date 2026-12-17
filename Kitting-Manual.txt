@@ -1,192 +1,37 @@
-﻿============================================================
-PCキッティング スクリプト 説明書(まとめ)
-============================================================
-最終更新: 2026-12-17
-
-この説明書は、次の2つのリポジトリにあるキッティング用のファイルを1枚にまとめたもの。
-
-  [A] pckitting リポジトリ
-        https://github.com/ToolShed47F/pckitting
-        今作っているもの。
-
-  [B] GeneralTools リポジトリの PC_Kitting_old フォルダ
-        https://github.com/ToolShed47F/GeneralTools/tree/main/PC_Kitting_old
-        前に作ったもの。フォルダの中はさらに3つに分かれている。
-          PC_Kitting_old 直下 … いちばん数が多い、手順ごとの1本ずつのスクリプト
-          PC_Kitting_old\v2   … 番号付きのスクリプトを親スクリプトで順に流す版(途中)
-          PC_Kitting_old\v3   … 2026-12-17 に pckitting から移した、番号付きのスクリプト
-
-
-目次
-  1. 共通の使い方
-  2. キッティングのおすすめの流れ
-  3. [A] pckitting のファイル
-  4. [B] PC_Kitting_old 直下のスクリプト
-  5. [B] PC_Kitting_old\v2 のスクリプト
-  6. [B] PC_Kitting_old\v3 のスクリプト
-  7. 設定ファイル・一覧ファイル
-  8. メモ類
-  9. 便利なコマンド(テスト用ユーザーなど)
-
-
-============================================================
-1. 共通の使い方
+﻿﻿============================================================
+1. 実行するとき
 ============================================================
 
-■ ダウンロードする
-------------------------------------------------------------
-PowerShell に貼り付けて実行する。ダウンロードフォルダに展開されて、そのフォルダに移動する。
-(最後の行まで実行されるように、貼り付けるときは最後に改行を入れる)
+・「管理者として実行」で開いた PowerShell で動かす。
+・Windows PowerShell 5.1 用。
 
-[A] pckitting の場合
-
-  iwr https://github.com/ToolShed47F/pckitting/archive/refs/heads/main.zip -OutFile "$env:USERPROFILE\Downloads\pckitting.zip" -UseBasicParsing
-  Expand-Archive "$env:USERPROFILE\Downloads\pckitting.zip" -DestinationPath "$env:USERPROFILE\Downloads\pckitting" -Force
-  Get-ChildItem "$env:USERPROFILE\Downloads\pckitting" -Recurse -File | Unblock-File
-  cd "$env:USERPROFILE\Downloads\pckitting\pckitting-main"
-
-[B] GeneralTools の場合(PC_Kitting_old フォルダが中に入っている)
-
-  iwr https://github.com/ToolShed47F/GeneralTools/archive/refs/heads/main.zip -OutFile "$env:USERPROFILE\Downloads\GeneralTools.zip" -UseBasicParsing
-  Expand-Archive "$env:USERPROFILE\Downloads\GeneralTools.zip" -DestinationPath "$env:USERPROFILE\Downloads\GeneralTools" -Force
-  Get-ChildItem "$env:USERPROFILE\Downloads\GeneralTools" -Recurse -File | Unblock-File
-  cd "$env:USERPROFILE\Downloads\GeneralTools\GeneralTools-main\PC_Kitting_old"
-
-・もう一度落とすと、前のフォルダは新しい中身で上書きされる。
-  自分で書き足した一覧ファイル(RemoveApps.txt など)も上書きされるので、リポジトリ側にも入れておく。
-
-■ スクリプトを動かせるようにする
-------------------------------------------------------------
-どちらか一方でよい。
-
-  今のユーザーだけ、ずっと許可する(管理者でなくてよい)
-    Set-ExecutionPolicy RemoteSigned -Scope CurrentUser -Force
-
-  開いている PowerShell の窓だけ許可する(閉じれば元に戻る)
-    Set-ExecutionPolicy -Scope Process Bypass -Force
-
-■ 実行する
-------------------------------------------------------------
-  .\スクリプト名.ps1
-
-・ほとんどのスクリプトは「管理者として実行」で開いた PowerShell で動かす。
-  例外は Set-TrayIconsAlwaysShow.ps1(普通の PowerShell で、設定したいユーザーで実行)。
-・Windows PowerShell 5.1 用(PowerShell 7 ではそのまま動かないものがある)。
-・再起動は Restart-Computer -Force
-・PC_Kitting_old 直下のスクリプトと、pckitting にコピーした2本は、
-  最後に「Enterキーで終了します」と出て止まる。v3 と Set-TrayIconsAlwaysShow.ps1 は止まらずに終わる。
-
-■ 「初めてログオンする前」に流すものについて
+■ 初めてログオンする前に流すものについて
 ------------------------------------------------------------
 ユーザーごとの設定は、スクリプトが「今のユーザー」と「既定のユーザー(C:\Users\Default)」に書く。
 既定のユーザーに書いた分は、このあと初めてログオンするユーザーに引き継がれる。
 一度ログオンしたことのあるユーザーには効かないので、使用者ユーザーが初めてログオンする前に流す。
-確かめるときは、テスト用のユーザーを新しく作ってサインインする(9章)。
+確かめるときは、テスト用のユーザーを新しく作ってサインインする。
 
 
 ============================================================
-2. キッティングのおすすめの流れ
-============================================================
-各スクリプトの注意書きから決めた順番。PC_Kitting_old 直下のスクリプトの名前で書いてある。
-
-  【準備】
-   1. New-KittingUsers.ps1         管理者ユーザーと使用者ユーザーを作る
-   2. Rename-KittingComputer.ps1   PC名を変える(再起動はあとでまとめてもよい)
-   3. Set-NetworkPrivate.ps1       ネットワークをプライベートにする
-   4. Remove-Apps.ps1              OneDrive などを消す(ユーザー作成のあと、使用者の初回ログオン前)
-
-  【更新とドライバー】
-   5. Install-WindowsUpdates.ps1   「最新です」と出るまで繰り返す
-   6. Install-HPDrivers.ps1        HP の PC のときだけ
-
-  【ソフト】
-   7. Install-Office.ps1
-   8. Install-AdobeReader.ps1
-   9. Install-DocuWorks8.ps1
-  10. Install-ESET.ps1             ほかのウイルス対策ソフトは先に消しておく
-
-  【プリンター】
-  11. Add-Printers.ps1
-  12. Set-PrintersMonochrome.ps1   プリンターを追加したあと
-  13. Set-DefaultPrinterDocuWorks.ps1   DocuWorks を入れたあと
-
-  【使用者ユーザーが初めてログオンする前に流すもの】
-  14. Add-TrustedSites.ps1
-  15. Set-EdgeStartupPages.ps1     使用者が Edge を開く前
-  16. Set-DefaultPdfAdobe.ps1      Adobe を入れたあと
-  17. Set-BlankScreenSaver.ps1
-  18. Set-DisplayScale100.ps1      使うディスプレイをつないだ状態で
-  19. Set-FirstLogonPrivacy.ps1
-  20. Set-TaskbarPins.ps1
-  21. Set-TaskbarSearchHidden.ps1
-  22. Set-StartMenuList.ps1
-
-  【PC全体の電源など(いつでもよい)】
-  23. Set-SleepNever(v3 の 40-Set-SleepNever.ps1)
-  24. Set-DisplayNeverOff.ps1      ノートPC
-  25. Set-LidCloseNothing.ps1      ノートPC
-
-  【使用者ユーザーで一度ログオンしたあと】
-  26. New-ScanFolder.ps1           C:\Users\ユーザー名 ができてから
-  27. Set-TrayIconsAlwaysShow.ps1  アプリを一度起動してトレイにアイコンが出てから。使用者ユーザーで実行
-
-  【最後】
-  28. Remove-SetupUser.ps1         初回起動で作った作業用ユーザーを消す(消すユーザー以外でログオンして実行)
-
-
-============================================================
-3. [A] pckitting のファイル
+2. スクリプト
 ============================================================
 
 ------------------------------------------------------------
-Set-TrayIconsAlwaysShow.ps1   タスクトレイのアイコンを「常に表示」にする
+親スクリプト: 番号付きのスクリプトを順番に流す
 ------------------------------------------------------------
-状態: 検証済み(2026-12-17、ESET の eguiProxy.exe で確認)
-
-・設定 →「個人用設定」→「タスクバー」→「その他のシステム トレイ アイコン」で
-  アプリのスイッチをオンにするのと同じ。
-・HKCU:\Control Panel\NotifyIconSettings\<番号> の IsPromoted を 1 にする。
-・アプリは exe の名前で指定する(.exe は省略可)。
-・アプリを一度起動して、トレイにアイコンが出たあとでないと一覧に載らない。
-  載っていないアプリは「見つからない」と出るので、起動してからもう一度実行する。
-・ユーザーごとの設定。設定したいユーザーでログインして、普通の PowerShell で実行する(管理者は不要)。
-・最後に Enter で止まらない。
-
-使い方
-  .\Set-TrayIconsAlwaysShow.ps1                          TrayApps.txt に書いたアプリを常に表示にする
-  .\Set-TrayIconsAlwaysShow.ps1 -Apps Teams.exe, OneDrive その場で指定する
-  .\Set-TrayIconsAlwaysShow.ps1 -List                     登録されているアプリと今の状態を見るだけ
-  .\Set-TrayIconsAlwaysShow.ps1 -RestartExplorer          設定後にエクスプローラーを再起動して、すぐ見た目に反映する
-
-使うファイル: TrayApps.txt(1行に1つ exe 名。# で始まる行は無視)
+・先頭に番号の付いたスクリプトを、親スクリプトの中の $Run に書いた番号順に流す。
+・流したくないものは、$Run のその番号の行の先頭に # を付ける。
+・-StopOnError を付けて実行すると、失敗したところで止まる。
 
 ------------------------------------------------------------
-Set-TaskbarPins.ps1   タスクバーのピン留めをエクスプローラーと Edge だけにする
+バッチファイル: ダブルクリックで親スクリプトを流す
 ------------------------------------------------------------
-状態: 検証済み(2026-12-17、新しいユーザーで確認)
-PC_Kitting_old 直下のものと同じ。くわしくは4章。
+・実行ポリシーをその場だけ Bypass にしてから、同じフォルダの親スクリプトを呼ぶ。
+・右クリック →「管理者として実行」で開く。
 
 ------------------------------------------------------------
-Set-FirstLogonPrivacy.ps1   初回ログオンのプライバシー画面とアニメーションを出さず、各項目をオフにする
-------------------------------------------------------------
-状態: 検証済み(2026-12-17、新しいユーザーで画面とアニメーションが出ないことを確認)
-PC_Kitting_old 直下のものと同じ。くわしくは4章。
-
-------------------------------------------------------------
-ScanSnap-silent-install-notes.txt   ScanSnap Home のサイレントインストールのメモ
-TEPRA-silent-install-notes.txt      テプラ クリエイターのサイレントインストールのメモ
-------------------------------------------------------------
-8章を参照。
-
-
-============================================================
-4. [B] PC_Kitting_old 直下のスクリプト
-============================================================
-どれも「管理者として実行」で開いた PowerShell で動かす。最後に Enter で止まる。
-「状態」は PC_Kitting_old の README.md に書いてあったもの(2026-12-17 に確かめたものは書き足した)。
-
-------------------------------------------------------------
-New-KittingUsers.ps1   管理者ユーザーと使用者ユーザーを作る
+管理者ユーザーと使用者ユーザーを作る
 ------------------------------------------------------------
 状態: 未検証
 ・聞かれる順に答える: 管理者のユーザー名 → フルネーム → パスワード(2回)
@@ -195,17 +40,17 @@ New-KittingUsers.ps1   管理者ユーザーと使用者ユーザーを作る
 ・パスワードを空にすると、確認してからパスワードなしで作る(検証用PC向け)。
 
 ------------------------------------------------------------
-Remove-SetupUser.ps1   作業用ユーザー(設定ユーザー)とプロファイルを消す
+作業用ユーザー(設定ユーザー)とプロファイルを消す
 ------------------------------------------------------------
 状態: 未検証
-・消すユーザー以外(New-KittingUsers.ps1 で作った管理者など)でログオンして実行する。
+・消すユーザー以外(ユーザー作成のスクリプトで作った管理者など)でログオンして実行する。
 ・ユーザー一覧から名前を入力 → 確認して削除。
 ・ログオン中のユーザー、組み込みユーザー、消すと管理者がいなくなるユーザーは消さない。
 ・プロファイルが消えなかったときは、再起動してから:
     Get-CimInstance Win32_UserProfile | Where-Object LocalPath -like "*ユーザー名*" | Remove-CimInstance
 
 ------------------------------------------------------------
-Rename-KittingComputer.ps1   PC名を変える
+PC名を変える
 ------------------------------------------------------------
 状態: 検証済み(ドメイン参加中のPCは未確認)
 ・新しいPC名を入力。16文字以上、英数字とハイフン以外、数字だけ、先頭か最後がハイフンは聞き直す。
@@ -213,27 +58,29 @@ Rename-KittingComputer.ps1   PC名を変える
 ・最後に「今すぐ再起動しますか? (Y/N)」。再起動するまで新しい名前にならない。
 
 ------------------------------------------------------------
-Set-NetworkPrivate.ps1   今つながっているネットワークをプライベートにする
+今つながっているネットワークをプライベートにする
 ------------------------------------------------------------
 状態: 検証済み
 ・パブリックのものだけプライベートにする。ドメインのものは変えない。
 ・変わるのは今つながっているネットワークだけ。あとで初めてつなぐ Wi-Fi は、つないでからもう一度流す。
 
 ------------------------------------------------------------
-Remove-Apps.ps1   RemoveApps.txt に書いたアプリをまとめて消す
+一覧に書いたアプリをまとめて消す
 ------------------------------------------------------------
 状態: 検証済み
+・使うファイル: RemoveApps.txt
 ・書き方と消し方:
     OneDrive                       今のユーザーから消し、これから作るユーザーにも入らないようにする
     ストアアプリのパッケージ名       全ユーザーから消し、新しいユーザーにも入らないようにする(* 可)
     winget の ID                    winget uninstall で消す
-・部署ごとに一覧を分けるとき: .\Remove-Apps.ps1 -ListPath .\RemoveApps_営業部.txt
+・部署ごとに一覧を分けるときは、-ListPath で一覧ファイルを指定する。
 ・名前の調べ方:
     Get-AppxPackage -AllUsers | Sort-Object Name | Select-Object Name   (ストアアプリ)
     winget list                                                          (それ以外)
+・OneDrive は、ユーザー作成のあと、使用者ユーザーが初めてログオンする前に流す。
 
 ------------------------------------------------------------
-Install-WindowsUpdates.ps1   Windows Update をまとめて入れる
+Windows Update をまとめて入れる
 ------------------------------------------------------------
 状態: 一部検証(「最新です」と出るところまで確認)
 ・設定の「更新プログラムのチェック」→「すべてインストール」と同じ範囲。オプションの更新は入れない。
@@ -241,59 +88,71 @@ Install-WindowsUpdates.ps1   Windows Update をまとめて入れる
 ・インターネット接続が必要。
 
 ------------------------------------------------------------
-Install-HPDrivers.ps1   HP の PC で、足りないドライバーなどをまとめて入れる
+Windows Update の「その他の Microsoft 製品の更新プログラムを受け取る」をオンにする
+------------------------------------------------------------
+・インターネット接続が必要。
+・オフに戻すとき:
+    (New-Object -ComObject Microsoft.Update.ServiceManager).RemoveService('7971f918-a847-4430-9279-4a52d1efe18d')
+    Set-ItemProperty 'HKLM:\SOFTWARE\Microsoft\WindowsUpdate\UX\Settings' -Name AllowMUUpdateService -Value 0
+
+------------------------------------------------------------
+HP の PC で、足りないドライバーなどをまとめて入れる
 ------------------------------------------------------------
 状態: 未検証
-・準備: HP Image Assistant をダウンロードして、このスクリプトと同じフォルダの HPIA フォルダに展開する。
+・準備: HP Image Assistant をダウンロードして、スクリプトと同じフォルダの HPIA フォルダに展開する。
 ・入れるものを番号で選ぶ: 1 = ドライバーだけ / 2 = ドライバーと HP のソフト / 3 = BIOS も含めて全部
 ・数十分かかることがある。結果は C:\ProgramData\Kitting\HPIA\Report に出る。
 ・HP 製でない PC では止まる。インターネット接続が必要。
 
 ------------------------------------------------------------
-Install-Office.ps1   Office(64bit・日本語)をサイレントインストール
+Office をサイレントインストールする
 ------------------------------------------------------------
-状態: 未検証
+・Office展開ツールと設定ファイル(XML)で入れる。64ビット・日本語。Teams と OneDrive は入れない。
 ・準備:
   1. Microsoft のサイトから「Office 展開ツール」を落として展開する。
   2. office.sample.txt を office.txt にコピーして書く。
-       SetupPath  … setup.exe の場所(必須)
-       License    … 1 = Microsoft 365 Apps for business / Business Standard / Premium
-                     2 = Microsoft 365 E3 / E5 など
-                     3 = Office LTSC 2024(ボリュームライセンス)
-                     (空なら実行時に聞く)
-       ProductKey … License=3 のときのキー(空なら KMS)
-       SourcePath … Office 本体を置くフォルダ(空ならインストールのたびにネットから)
-  3. SourcePath を使うなら、最初の1回だけ .\Install-Office.ps1 -Download で本体を落とす。
-・Teams と OneDrive は入れない。開いている Office は強制的に閉じる。
+       SetupPath  … Office展開ツールの setup.exe の場所(必須)
+       ConfigPath … 設定ファイル(XML)の場所(必須)
+     相対パスなら、スクリプトのフォルダから見た場所になる。
+  3. 最初の1回だけ、-Download を付けて実行して Office 本体を落とす(インストールはしない)。
+・インターネット接続が必要なのは -Download のときだけ。
 
 ------------------------------------------------------------
-Install-AdobeReader.ps1   Adobe Acrobat Reader(64bit)を winget で入れる
+Adobe Acrobat Reader(64bit)を winget で入れる
 ------------------------------------------------------------
 状態: 検証済み
 ・すでに入っていれば何もしない。PC全体(全ユーザー)に入れる。インターネット接続が必要。
 ・winget が無いと言われたら、Microsoft Store で「アプリ インストーラー」を更新する。
 
 ------------------------------------------------------------
-Install-DocuWorks8.ps1   DocuWorks 8 をサイレントインストール
+DocuWorks 8 をサイレントインストールする
 ------------------------------------------------------------
 状態: 未検証
-・Setup.exe のあるフォルダ、シリアル番号、使用者名、会社名を聞かれる(シリアルが空ならトライアル版)。
-・媒体を C:\ProgramData\Kitting\DocuWorks8_setup にコピーし、dw.ini を置いてインストールする。終わったらコピーは消す。
+・serial.txt に Serial(シリアル番号。空ならトライアル版)と SourcePath(Setup.exe のあるフォルダ)を書いておけば、
+  対話なしで流れる。serial.txt が無ければ手入力になる。
+・媒体をコピーして dw.ini を置いてインストールする。元の媒体は書き換えない。
 ・ライセンス認証は手で行う(スタート →「ライセンス管理画面」)。認証できるのは 8.0.13 以降。
 
 ------------------------------------------------------------
-Install-ESET.ps1   ESET Endpoint Security を入れてライセンス認証する
+ESET Endpoint Security を入れてライセンス認証する
 ------------------------------------------------------------
 状態: 未検証
 ・準備: eset.sample.txt を eset.txt にコピーして、InstallerPath(インストーラーの場所)と LicenseKey を書く。
 ・MSI(ees_nt64.msi)なら画面なしで認証まで。EXE ならインストーラーの画面が開く。
 ・ほかのウイルス対策ソフト(Windows セキュリティ以外)は先に消しておく。
-・ログは log\eset_install.log。うまくいったら消す(ライセンスキーが書かれることがあるため)。
+・ログは log フォルダ。うまくいったら消す(ライセンスキーが書かれることがあるため)。
 ・手で入れるなら:
     msiexec /i ees_nt64.msi /qn PRODUCT_LANG=1041 PRODUCT_LANG_CODE=ja-jp REBOOT_WHEN_NEEDED=0 ACTIVATION_DATA=key:XXXX-XXXX-XXXX-XXXX-XXXX
 
 ------------------------------------------------------------
-Add-Printers.ps1   Printers.csv に書いたネットワークプリンターをまとめて追加する
+Microsoft Report Viewer をサイレントインストールする
+------------------------------------------------------------
+・その前に要るものも一緒に入れる。
+・準備: reportviewer.sample.txt を reportviewer.txt にコピーして、インストーラーの場所を書く。
+・ログはスクリプトと同じフォルダの log フォルダに残る。
+
+------------------------------------------------------------
+一覧に書いたネットワークプリンターをまとめて追加する
 ------------------------------------------------------------
 状態: 未検証
 ・準備: 富士フイルムBI のサイトから機種に合うドライバーを落として展開し、Printers.csv に1行1台書く。
@@ -302,7 +161,7 @@ Add-Printers.ps1   Printers.csv に書いたネットワークプリンターを
 ・PC全体に追加されるので、どのユーザーでも使える。
 
 ------------------------------------------------------------
-Set-PrintersMonochrome.ps1   DocuCentre / Apeos のプリンターの既定を白黒にする
+DocuCentre / Apeos のプリンターの既定を白黒にする
 ------------------------------------------------------------
 状態: 未検証
 ・名前かドライバー名に DocuCentre / Apeos が入っているプリンターを全部白黒にする。
@@ -311,10 +170,9 @@ Set-PrintersMonochrome.ps1   DocuCentre / Apeos のプリンターの既定を�
 ・表にないドライバーやバージョン違いは触らずに [NG] を出す。
 ・プリンターを追加したあとに流す。PC全体に効く。
   ほかのユーザーで、すでにそのプリンターの「印刷設定」を保存したことがある人は、その人の設定が優先される。
-・最後に Enter で止まらない。
 
 ------------------------------------------------------------
-Set-DefaultPrinterDocuWorks.ps1   通常使うプリンターを DocuWorks Printer にする
+通常使うプリンターを DocuWorks Printer にする
 ------------------------------------------------------------
 状態: 未検証
 ・今のユーザーはすぐに変える。初めてログオンするユーザーには、初回ログオン時に1回だけ変えるよう仕込む。
@@ -322,9 +180,10 @@ Set-DefaultPrinterDocuWorks.ps1   通常使うプリンターを DocuWorks Print
 ・DocuWorks を入れたあと、使用者ユーザーが初めてログオンする前に流す。
 
 ------------------------------------------------------------
-Add-TrustedSites.ps1   TrustedSites.txt のサイトを「信頼済みサイト」に追加する
+一覧に書いたサイトを「信頼済みサイト」に追加する
 ------------------------------------------------------------
 状態: 検証済み
+・使うファイル: TrustedSites.txt
 ・先に「このゾーンのサイトにはすべてサーバーの確認 (https:) を必要とする」のチェックを外す。
 ・書き方:
     https://www.example.co.jp   https のときだけ
@@ -336,37 +195,38 @@ Add-TrustedSites.ps1   TrustedSites.txt のサイトを「信頼済みサイト�
 ・ユーザーごとの設定。使用者ユーザーが初めてログオンする前に流す。
 
 ------------------------------------------------------------
-Set-EdgeStartupPages.ps1   Edge の起動時に開くページを EdgeStartupUrls.txt の URL にする
+Edge の起動時に開くページを、一覧に書いた URL にする
 ------------------------------------------------------------
 状態: 検証済み(新しいユーザーで確認)
+・使うファイル: EdgeStartupUrls.txt
 ・Edge の初期設定ファイル(initial_preferences)に書く。そのユーザーが初めて Edge を開いたときだけ効く。
 ・使用者ユーザーが Edge を開く前に流す。流すたびに一覧の内容で入れ直しになる。
-・部署ごとに分けるときは -ListPath で一覧ファイルを指定する。
+・部署ごとに分けるときは、-ListPath で一覧ファイルを指定する。
 
 ------------------------------------------------------------
-Set-DefaultPdfAdobe.ps1   PDF を開く既定のアプリを Adobe Acrobat Reader にする
+PDF を開く既定のアプリを Adobe Acrobat Reader にする
 ------------------------------------------------------------
 状態: 未検証
 ・DISM の既定のアプリの関連付けを使う。.pdf だけ Adobe にし、ほかの関連付けはそのまま。
 ・効くのはこのあと初めてログオンするユーザー。Adobe を入れたあとに流す。
 
 ------------------------------------------------------------
-Set-BlankScreenSaver.ps1   スクリーンセーバーを「ブランク」15分・再開時にログオン画面にする
+スクリーンセーバーを「ブランク」15分・再開時にログオン画面にする
 ------------------------------------------------------------
 状態: 検証済み
 ・ユーザーごとの設定。使用者ユーザーが初めてログオンする前に流す。
 
 ------------------------------------------------------------
-Set-DisplayScale100.ps1   ディスプレイの拡大率を 100% にする
+ディスプレイの拡大率を 100% にする
 ------------------------------------------------------------
 状態: 未検証(作り直したので再確認が必要)
 ・つながっているディスプレイを1台ずつ 100% にし、既定のユーザーにも写す。
 ・使用者ユーザーが初めてログオンする前に、使うディスプレイをつないだ状態で流す。
 
 ------------------------------------------------------------
-Set-FirstLogonPrivacy.ps1   初回ログオンのプライバシー画面とアニメーションを出さず、各項目をオフにする
+初回ログオンのプライバシー画面とアニメーションを出さず、各項目をオフにする
 ------------------------------------------------------------
-状態: 検証済み(2026-12-17)
+状態: 検証済み(2026-12-17、新しいユーザーで画面とアニメーションが出ないことを確認)
 ・設定する内容:
     プライバシー設定の画面          出さない      PC全体
     「こんにちは」アニメーション     出さない      PC全体
@@ -383,10 +243,10 @@ Set-FirstLogonPrivacy.ps1   初回ログオンのプライバシー画面とア�
 ・画面を出すように戻すとき(テスト用):
     Remove-ItemProperty 'HKLM:\SOFTWARE\Policies\Microsoft\Windows\OOBE' -Name DisablePrivacyExperience -ErrorAction SilentlyContinue
     Remove-ItemProperty 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Policies\System' -Name EnableFirstLogonAnimation -ErrorAction SilentlyContinue
-  見終わったら、もう一度 Set-FirstLogonPrivacy.ps1 を流せば元に戻る。
+  見終わったら、もう一度このスクリプトを流せば元に戻る。
 
 ------------------------------------------------------------
-Set-TaskbarPins.ps1   タスクバーのピン留めをエクスプローラーと Edge だけにする
+タスクバーのピン留めをエクスプローラーと Edge だけにする
 ------------------------------------------------------------
 状態: 検証済み(2026-12-17、新しいユーザーで確認)
 ・既定のユーザーに LayoutModification.xml を置く(前からあるファイルは .bak で残す)。
@@ -394,35 +254,55 @@ Set-TaskbarPins.ps1   タスクバーのピン留めをエクスプローラー�
   前のバージョンで入れたポリシー(StartLayoutFile / LockedStartLayout)が残っていれば消す。
   (実行したときに「前のバージョンで入れたポリシーを消しました」と出るのはこれ)
 ・効くのはこのあと初めてログオンするユーザーだけ。ログオン済みのユーザーは手で外す。
+・反映はサインアウト/サインイン後(または再起動後)。
 
 ------------------------------------------------------------
-Set-TaskbarSearchHidden.ps1   タスクバーの検索を非表示にする
+タスクバーの検索を非表示にする
 ------------------------------------------------------------
 状態: 未検証
 ・今のユーザーと既定のユーザーに書く。今のユーザーはエクスプローラーを再起動してすぐ反映。
 ・固定しないので、使う人はあとから戻せる。
 
 ------------------------------------------------------------
-Set-StartMenuList.ps1   スタートメニューの「すべて」を一覧表示にする
+スタートメニューの「すべて」を一覧表示にする
 ------------------------------------------------------------
 状態: 検証済み(新しいユーザーで確認)
 ・使用者ユーザーが初めてログオンする前に流す。
 
 ------------------------------------------------------------
-Set-DisplayNeverOff.ps1   ノートPC: 画面をオフにしない
+タスクトレイのアイコンを「常に表示」にする
+------------------------------------------------------------
+状態: 検証済み(2026-12-17、ESET の eguiProxy.exe で確認)
+・使うファイル: TrayApps.txt(1行に1つ exe 名。.exe は省略可。# で始まる行は無視)
+・設定 →「個人用設定」→「タスクバー」→「その他のシステム トレイ アイコン」でスイッチをオンにするのと同じ。
+・アプリを一度起動して、トレイにアイコンが出たあとでないと一覧に載らない。
+  載っていないアプリは「見つからない」と出るので、起動してからもう一度実行する。
+・ユーザーごとの設定。これだけは管理者でなく、設定したいユーザーでログインして普通の PowerShell で実行する。
+・付けられるもの:
+    -Apps Teams.exe, OneDrive   一覧ファイルを使わず、その場で指定する
+    -List                       登録されているアプリと今の状態を見るだけ(何も変えない)
+    -RestartExplorer            設定後にエクスプローラーを再起動して、すぐ見た目に反映する
+
+------------------------------------------------------------
+スリープしない
+------------------------------------------------------------
+・電源接続時もバッテリー駆動時も「スリープ状態にする」を「なし」にする。今の電源プランに設定(PC全体)。
+
+------------------------------------------------------------
+ノートPC: 画面をオフにしない
 ------------------------------------------------------------
 状態: 検証済み
 ・電源接続時もバッテリー駆動時も「画面をオフにする」を「なし」にする。今の電源プランに設定(PC全体)。
 ・スリープの設定は変えない。
 
 ------------------------------------------------------------
-Set-LidCloseNothing.ps1   ノートPC: ふたを閉じたときに何もしない
+ノートPC: ふたを閉じたときに何もしない
 ------------------------------------------------------------
 状態: 未検証
 ・電源接続時もバッテリー駆動時も「何もしない」にする。今の電源プランに設定(PC全体)。
 
 ------------------------------------------------------------
-New-ScanFolder.ps1   複合機のスキャンの保存先フォルダを作って共有する
+複合機のスキャンの保存先フォルダを作って共有する
 ------------------------------------------------------------
 状態: 未検証
 ・C:\Users\ユーザー名\scan を作り、共有名 scan、Everyone フルコントロールで共有する。
@@ -430,112 +310,32 @@ New-ScanFolder.ps1   複合機のスキャンの保存先フォルダを作っ�
 ・ネットワークはプライベートにしておく。
 ・複合機側には、宛先ごとにフォルダのパスと、このPCのユーザー名・パスワードを登録する。
 
-
-============================================================
-5. [B] PC_Kitting_old\v2 のスクリプト
-============================================================
-番号付きのスクリプトを親スクリプトで順番に流す形にしようとしていた版。途中のもの。
-
-  Run-Kitting.ps1               親スクリプト。先頭に番号の付いた *.ps1 を、$Run に書いた番号順に流す。
-                                  powershell -ExecutionPolicy Bypass -File .\Run-Kitting.ps1
-                                  .\Run-Kitting.ps1 -StopOnError   (失敗したら止める)
-  150-Enable-SMB1Server.ps1     SMB1.0 の「サーバー」機能だけを有効にする(クライアントは有効にしない)。
-                                  状態: 動作未確定(SMB1-notes.md 参照)
-  Install-DocuWorks8.ps1        DocuWorks 8。serial.txt に Serial と SourcePath を書けば対話なしで流れる。
-  Install-ESET.ps1              直下のものと同じ内容。
-  Install-Office.ps1            office.txt の SetupPath と ConfigPath(XML の場所)で入れる版。
-  Set-LidCloseNothing.ps1       直下のものと同じ内容。
-  readme.txt                    pckitting をダウンロードするコマンド(古い版)。
+------------------------------------------------------------
+SMB1.0 の「サーバー」機能だけを有効にする
+------------------------------------------------------------
+状態: 動作未確定
+・クライアント機能と自動削除はオフにする。Windows 10/11 向け。
+・無効に戻すとき:
+    Disable-WindowsOptionalFeature -Online -FeatureName SMB1Protocol-Server -NoRestart
+    Set-SmbServerConfiguration -EnableSMB1Protocol $false -Force
 
 
 ============================================================
-6. [B] PC_Kitting_old\v3 のスクリプト
-============================================================
-2026-12-17 に pckitting から移したもの。番号付き。どれも最後に Enter で止まらない。
-
-  40-Set-SleepNever.ps1            電源接続時もバッテリー駆動時も「スリープ状態にする」を「なし」にする。
-  55-Enable-MicrosoftUpdate.ps1    Windows Update の「その他の Microsoft 製品の更新プログラムを受け取る」をオンにする。
-                                     オフに戻すコマンドはスクリプトの説明に書いてある。
-  70-Install-Office.ps1            Office展開ツールと設定ファイル(XML)で Office を入れる(v2 の Install-Office.ps1 と同じ形)。
-                                     最初の1回だけ .\70-Install-Office.ps1 -Download で本体を落とす。
-                                     使うファイル: office.txt(SetupPath / ConfigPath)、Office-configuration.xml
-  85-Install-ReportViewer.ps1      Microsoft Report Viewer(と前に要るもの)をサイレントインストールする。
-                                     reportviewer.sample.txt を reportviewer.txt にコピーして、インストーラーの場所を書く。
-                                     ログは同じフォルダの log フォルダ。
-  120-Set-PrintersMonochrome.ps1   直下の Set-PrintersMonochrome.ps1 と同じ内容。
-  150-Enable-SMB1Server.ps1        SMB1.0 の「サーバー」機能だけを有効にする(クライアントと自動削除はオフ)。
-                                     無効に戻すコマンドはスクリプトの説明に書いてある。
-  readme.txt                       pckitting をダウンロードするコマンドと、プロキシを確認するコマンド。
-  CLAUDE.md                        pckitting で作業するときのルール(最後に Enter で止めない)。
-
-
-============================================================
-7. 設定ファイル・一覧ファイル
+3. 設定ファイル・一覧ファイル
 ============================================================
 ・.sample の付いたファイルは見本。.sample を外した名前でコピーして書く。
 ・.sample を外したファイル(serial.txt / eset.txt / office.txt / reportviewer.txt)には
   シリアル番号やライセンスキーを書くので、リポジトリには入れない(.gitignore 済み)。
 
-  ファイル                              使うスクリプト                    書くもの
+  ファイル                          使いみち                                 書くもの
   -----------------------------------------------------------------------------------------------
-  TrayApps.txt                [A]       Set-TrayIconsAlwaysShow.ps1      常に表示にするアプリの exe 名
-  RemoveApps.txt              [B]直下    Remove-Apps.ps1                  消すアプリ
-  TrustedSites.txt            [B]直下    Add-TrustedSites.ps1             信頼済みサイトに入れるサイト
-  EdgeStartupUrls.txt         [B]直下    Set-EdgeStartupPages.ps1         Edge の起動時に開く URL
-  Printers.csv                [B]直下    Add-Printers.ps1                 表示名, IP, INF のパス, ドライバー名
-  eset.sample.txt             [B]直下/v2 Install-ESET.ps1                 InstallerPath, LicenseKey
-  office.sample.txt           [B]直下/v2 Install-Office.ps1               SetupPath, License, ProductKey, SourcePath
-                                                                         (v2 は SetupPath, ConfigPath)
-  Office-configuration.sample.xml [B]直下/v2  Install-Office.ps1          Office展開ツールの設定の見本
-  serial.sample.txt           [B]直下/v2 Install-DocuWorks8.ps1           シリアル番号など
-  Office-configuration.xml    [B]v3      70-Install-Office.ps1            Office展開ツールの設定
-  reportviewer.sample.txt     [B]v3      85-Install-ReportViewer.ps1      インストーラーの場所
-
-
-============================================================
-8. メモ類
-============================================================
-
-  ScanSnap-silent-install-notes.txt   [A]
-    ScanSnap Home のサイレントインストール。
-    オフラインインストーラーを使用許諾の画面まで進めて、%LocalAppData%\Temp\SSHomeDownloadInstaller を
-    コピーし、中の download フォルダの exe を -s -f1".\同じ名前.iss" で順に流す(InstallShield 製)。
-
-  TEPRA-silent-install-notes.txt      [A]
-    テプラ クリエイター(SPC10 の後継)はコマンドラインのサイレントインストールに公式対応。
-    「明日やること」: テプラ本体の型番、対応機種か、今入っているソフトとバージョンを確認する。
-
-  v2\SMB1-notes.md                    [B]
-    150-Enable-SMB1Server.ps1 の作業メモ。動作未確定(テスト中に中断)。
-
-  コワークストレージ(PC_Kitting_old の README.md の最後)   [B]
-    NTT東日本のコワークストレージ。サイレントインストールのコマンドは公式には出ていない。
-    MSI なら msiexec /i ファイル名.msi /qn、exe なら /S や /quiet を試す。
-
-  PC_Kitting_old\README.md / readme.txt   [B]
-    PC_Kitting_old 直下のスクリプトの、もとの詳しい説明書。
-
-
-============================================================
-9. 便利なコマンド(テスト用ユーザーなど)
-============================================================
-管理者の PowerShell で実行する。
-
-■ テスト用のユーザーをパスワードなしで作る(名前は毎回変える)
-  New-LocalUser -Name kittest03 -NoPassword -AccountNeverExpires
-  Set-LocalUser -Name kittest03 -PasswordNeverExpires $true
-  Add-LocalGroupMember -Group Users -Member kittest03
-
-■ テスト用のユーザーをプロファイルごと消す(そのユーザーはサインアウトしておく)
-  Remove-LocalUser -Name kittest03
-  Get-CimInstance Win32_UserProfile | Where-Object { $_.LocalPath -like '*\kittest03' } | Remove-CimInstance
-
-■ 共有フォルダにゲストでつなぐテスト用の設定(つなぐ側の PC)
-  許可する:
-    Set-SmbClientConfiguration -EnableInsecureGuestLogons $true -RequireSecuritySignature $false -Force
-  元に戻す:
-    Set-SmbClientConfiguration -EnableInsecureGuestLogons $false -RequireSecuritySignature $true -Force
-  ゲストで入れるのは、共有する側でパスワード保護共有がオフ、つなぐ側でこの許可がオン、
-  共有タブとセキュリティタブの両方に Everyone、の全部がそろったときだけ。
-  つなぐ側と同じユーザー名・パスワードのユーザーが共有する側にいると、ゲストではなくそのユーザーとして入れる。
-  設定を変えたあとは、つなぐ側でサインアウトしてからもう一度試す(前の接続の結果が残るため)。
+  TrayApps.txt                      トレイのアイコンを常に表示にする           アプリの exe 名
+  RemoveApps.txt                    アプリをまとめて消す                      消すアプリ
+  TrustedSites.txt                  信頼済みサイトに追加する                  サイト
+  EdgeStartupUrls.txt               Edge の起動時のページ                     URL(開く順)
+  Printers.csv                      プリンターを追加する                      表示名, IP, INF のパス, ドライバー名
+  eset.sample.txt                   ESET を入れる                            InstallerPath, LicenseKey
+  office.sample.txt                 Office を入れる                          SetupPath, ConfigPath
+  Office-configuration.xml          Office を入れる                          Office展開ツールの設定
+  serial.sample.txt                 DocuWorks を入れる                       Serial, SourcePath
+  reportviewer.sample.txt           Report Viewer を入れる                   インストーラーの場所
