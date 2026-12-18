@@ -24,11 +24,11 @@
     ドライバーを新しいバージョンにしたときも、同じように調べ直して $DRIVERS を直す。
 
 .EXAMPLE
-    .\Set-PrintersMonochrome.ps1
+    .\120-Set-PrintersMonochrome.ps1
 
 .NOTES
     管理者として開いたPowerShellで実行すること。
-    プリンターを追加(Add-Printers.ps1)したあとに実行すること。
+    プリンターを追加(100-Add-Printers.ps1)したあとに実行すること。
     実行したユーザーの個人の設定は消すので、そのユーザーも白黒になる。
     ほかに、すでにそのプリンターの「印刷設定」を保存したことがあるユーザーがいれば、個人の設定が優先されるので、
     そのユーザーだけは自分の「印刷設定」で白黒にする。
@@ -40,7 +40,7 @@ $PATTERNS = @('*DocuCentre*', '*Apeos*')
 # ドライバーごとの「色が入っている場所」。白黒 = 1 / カラー = 0
 #   Enabled: $true なら白黒にする。$false にすると、そのドライバーのプリンターは対象から外す(何も表示しない)
 #   Driver : ドライバー名に入っていれば、このドライバーとみなす
-#   Version: ドライバーのバージョン。違ったら色の場所がずれているかもしれないので触らない
+#   Version: 調べたときのドライバーのバージョン。違っても、データの大きさと色の場所の値(白黒/カラー)が合えば進める
 #   Length : 設定データ(Default DevMode)の長さ。違ったら別物とみなして触らない
 #   Offset : 色が入っている場所(先頭を 0 番目として数える)
 $DRIVERS = @(
@@ -179,10 +179,8 @@ foreach ($t in $targets) {
 
     $ver = Get-DriverVersionText $t.DriverName
     if ($ver -ne $info.Version) {
-        Write-Host "[NG] $($t.Name): ドライバーのバージョンが $ver で、調べたとき($($info.Version))と違うので触りません" -ForegroundColor Red
-        Write-Host '     色の場所がずれているかもしれないので、調べ直して $DRIVERS を直してください。' -ForegroundColor Red
-        $ng = $true
-        continue
+        # バージョンが違っても、下でデータの大きさと色の場所の値(白黒/カラー)を確かめ、合わなければ触らない
+        Write-Host "  $($t.Name): ドライバーのバージョンが $ver で、調べたとき($($info.Version))と違います。データの形が同じなら進めます" -ForegroundColor Yellow
     }
 
     $dm = Get-GlobalDevMode $t.Name
