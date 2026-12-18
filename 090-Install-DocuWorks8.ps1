@@ -68,7 +68,11 @@ if (-not ($SourcePath -and (Test-Path (Join-Path $SourcePath 'Setup.exe')))) {
         Exit-Script 1
     }
     while ($true) {
-        $SourcePath = (Read-Host 'Setup.exe のあるフォルダ(共有フォルダも可)').Trim().Trim('"')
+        $SourcePath = (Read-Host 'Setup.exe のあるフォルダ(共有フォルダも可。Enterだけで中止)').Trim().Trim('"')
+        if (-not $SourcePath) {
+            Write-Host '中止しました。何も変更していません。' -ForegroundColor Yellow
+            Exit-Script 1
+        }
         if ($SourcePath -and (Test-Path (Join-Path $SourcePath 'Setup.exe'))) { break }
         Write-Host "  $SourcePath に Setup.exe がありません。" -ForegroundColor Yellow
     }

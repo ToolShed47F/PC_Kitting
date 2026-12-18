@@ -67,7 +67,7 @@ function Remove-OneDrive {
     Start-Sleep -Seconds 2
 
     # 今のユーザーから消す
-    $setup = (Find-OneDrive)[0]
+    $setup = @(Find-OneDrive)[0]   # 見つかったのが1つだけでも配列として扱う(そうしないと先頭の1文字になる)
     if ($setup) {
         $p = Start-Process -FilePath $setup -ArgumentList '/uninstall' -Wait -PassThru
         if ($p.ExitCode -eq 0) { Write-Host "[OK] OneDrive を今のユーザー($env:USERNAME)から消しました" -ForegroundColor Green }

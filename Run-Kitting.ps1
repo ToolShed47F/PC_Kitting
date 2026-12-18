@@ -105,11 +105,11 @@ foreach ($n in $Run) {
     }
 
     Log "`n=== [$n] $($file.Name) ==="
-    $LASTEXITCODE = 0
+    $global:LASTEXITCODE = 0   # 子のスクリプトの exit はグローバルの値に入るので、グローバルの方を見る
     try {
         & $file.FullName
-        if ($LASTEXITCODE -and $LASTEXITCODE -ne 0) {
-            Log "[NG] [$n] $($file.Name): 終了コード $LASTEXITCODE"
+        if ($global:LASTEXITCODE -and $global:LASTEXITCODE -ne 0) {
+            Log "[NG] [$n] $($file.Name): 終了コード $global:LASTEXITCODE"
             $ng++
             if ($StopOnError) { Log '  -StopOnError のため中断します。'; break }
         } else {
