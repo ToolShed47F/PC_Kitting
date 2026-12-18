@@ -1,12 +1,8 @@
-# PC_Kitting をダウンロードフォルダに取得して展開するコマンド
+# PC_Kitting(pckitting)をダウンロードフォルダに取得して展開するコマンド
 # PowerShell に貼り付けて実行する。
-# スクリプト類は GeneralTools リポジトリの PC_Kitting フォルダに移した。
-# GeneralTools をまるごと落として、PC_Kitting フォルダの中身だけを Downloads\pckitting にコピーする。
 
-iwr https://github.com/ToolShed47F/GeneralTools/archive/refs/heads/main.zip -OutFile "$env:USERPROFILE\Downloads\GeneralTools.zip" -UseBasicParsing
-Expand-Archive "$env:USERPROFILE\Downloads\GeneralTools.zip" -DestinationPath "$env:USERPROFILE\Downloads\GeneralTools" -Force
-New-Item "$env:USERPROFILE\Downloads\pckitting" -ItemType Directory -Force | Out-Null
-Copy-Item "$env:USERPROFILE\Downloads\GeneralTools\GeneralTools-main\PC_Kitting\*" "$env:USERPROFILE\Downloads\pckitting" -Recurse -Force
+iwr https://github.com/ToolShed47F/pckitting/archive/refs/heads/main.zip -OutFile "$env:USERPROFILE\Downloads\pckitting.zip" -UseBasicParsing
+Expand-Archive "$env:USERPROFILE\Downloads\pckitting.zip" -DestinationPath "$env:USERPROFILE\Downloads\pckitting" -Force
 
 # ネットから落としたファイルには「インターネットから来た」という印(Zone.Identifier)が付き、
 # PS1 を実行すると警告が出たり止まったりする。展開したフォルダの中を全部まとめて印を消す。
