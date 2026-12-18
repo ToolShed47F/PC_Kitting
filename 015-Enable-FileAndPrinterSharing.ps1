@@ -5,11 +5,10 @@
 .DESCRIPTION
     設定 →「ネットワークとインターネット」→「ネットワークの詳細設定」→「共有の詳細設定」→
     「プライベート ネットワーク」の「ファイルとプリンターの共有」をオンにするのと同じ。
-    中身は、Windows ファイアウォールの「ファイルとプリンターの共有」グループのうち、
-    プライベートに効く規則を有効にしている。パブリックとドメイン用の規則は触らない。
-    プライベートとパブリックの両方に効く規則がオフになっていたときは、パブリックまで開かないように
-    プライベートだけに効くように変えてからオンにする。
-    あわせて、ファイル共有を受け付ける「Server」サービスが止まっていたら開始する。
+    画面のスイッチが中で使っているのと同じ Windows の機能(ファイアウォールの EnableRuleGroup)を、
+    プライベート用として呼んでいる。そのため、規則の分け方や名前も画面でオンにしたときと同じになる
+    (プライベートとパブリックの両方に効く規則は、Windows がプライベート用とそれ以外に分けて、プライベート用だけをオンにする)。
+    パブリックとドメインはオフのまま。サービスなど、ほかの設定は触らない。
 
     グループは表示名ではなく内部の名前(@FirewallAPI.dll,-28502)で指定しているので、
     日本語版でも英語版でも同じように動く。
@@ -71,49 +70,23 @@ if ($rules.Count -eq 0) {
 Write-Host "`n--- 変更前(プライベートに効く規則) ---"
 Show-Rules $rules
 
-$targets = @($rules | Where-Object { "$($_.Enabled)" -ne 'True' })
 $ng = $false
-if ($targets.Count -eq 0) {
-    Write-Host 'すべてオンになっています。ファイアウォールの変更は不要です。' -ForegroundColor Green
+$fw = New-Object -ComObject HNetCfg.FwPolicy2
+$PROFILE_PRIVATE = 2   # NET_FW_PROFILE2_PRIVATE
+if ($fw.IsRuleGroupEnabled($PROFILE_PRIVATE, $FPS_GROUP)) {
+    Write-Host 'すでにオンになっています。変更は不要です。' -ForegroundColor Green
 } else {
-    foreach ($r in $targets) {
-        try {
-            # パブリックにも効く規則(Private, Public など)は、パブリックまで開かないようにプライベートだけにしてからオンにする
-            $p = "$($r.Profile)"
-            $note = ''
-            if ($p -eq 'Any' -or $p -match 'Public') {
-                Set-NetFirewallRule -Name $r.Name -Profile Private -ErrorAction Stop
-                $note = "($p → Private にしてから)"
-            }
-            Enable-NetFirewallRule -Name $r.Name -ErrorAction Stop
-            Write-Host "[OK] $($r.DisplayName)を$($note)オンにしました" -ForegroundColor Green
-        } catch {
-            Write-Host "[NG] $($r.DisplayName)をオンにできませんでした: $($_.Exception.Message)" -ForegroundColor Red
+    try {
+        $fw.EnableRuleGroup($PROFILE_PRIVATE, $FPS_GROUP, $true)
+        if ($fw.IsRuleGroupEnabled($PROFILE_PRIVATE, $FPS_GROUP)) {
+            Write-Host '[OK] プライベート ネットワークのファイルとプリンターの共有をオンにしました' -ForegroundColor Green
+        } else {
+            Write-Host '[NG] オンにしましたが、オンになっていません' -ForegroundColor Red
             $ng = $true
         }
-    }
-}
-
-# ファイル共有を受け付ける「Server」サービス(LanmanServer)が動いているか
-$svc = Get-Service -Name LanmanServer -ErrorAction SilentlyContinue
-if ($svc) {
-    if ($svc.StartType -eq 'Disabled') {
-        try {
-            Set-Service -Name LanmanServer -StartupType Automatic -ErrorAction Stop
-            Write-Host '[OK] Server サービスが無効になっていたので、自動にしました' -ForegroundColor Green
-        } catch {
-            Write-Host "[NG] Server サービスを自動にできませんでした: $($_.Exception.Message)" -ForegroundColor Red
-            $ng = $true
-        }
-    }
-    if ((Get-Service -Name LanmanServer).Status -ne 'Running') {
-        try {
-            Start-Service -Name LanmanServer -ErrorAction Stop
-            Write-Host '[OK] Server サービスを開始しました' -ForegroundColor Green
-        } catch {
-            Write-Host "[NG] Server サービスを開始できませんでした: $($_.Exception.Message)" -ForegroundColor Red
-            $ng = $true
-        }
+    } catch {
+        Write-Host "[NG] オンにできませんでした: $($_.Exception.Message)" -ForegroundColor Red
+        $ng = $true
     }
 }
 
