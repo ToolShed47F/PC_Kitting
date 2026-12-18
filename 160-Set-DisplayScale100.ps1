@@ -139,8 +139,10 @@ foreach ($p in $paths) {
         $before = [KittingDpi]::GetPercent($p)
         [KittingDpi]::SetTo100($p)
         $after = [KittingDpi]::GetPercent($p)
-        if ($after -eq 100) { Write-Host "[OK] ディスプレイ $n : $before% → 100%" -ForegroundColor Green }
-        else { Write-Host "[NG] ディスプレイ $n : $before% のままです" -ForegroundColor Red; $ng = $true }
+        # カスタム スケーリングが入っているときなどは、段階のどれにも当たらず -1 が返る
+        $beforeText = if ($before -lt 0) { '不明(カスタム スケーリングなど)' } else { "$before%" }
+        if ($after -eq 100) { Write-Host "[OK] ディスプレイ $n : $beforeText → 100%" -ForegroundColor Green }
+        else { Write-Host "[NG] ディスプレイ $n : $beforeText のままです" -ForegroundColor Red; $ng = $true }
     } catch {
         Write-Host "[NG] ディスプレイ $n : $($_.Exception.Message)" -ForegroundColor Red
         $ng = $true

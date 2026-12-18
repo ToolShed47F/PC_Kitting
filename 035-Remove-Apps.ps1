@@ -66,12 +66,28 @@ function Remove-OneDrive {
     Get-Process OneDrive -ErrorAction SilentlyContinue | Stop-Process -Force
     Start-Sleep -Seconds 2
 
-    # 今のユーザーから消す
-    $setup = @(Find-OneDrive)[0]   # 見つかったのが1つだけでも配列として扱う(そうしないと先頭の1文字になる)
-    if ($setup) {
-        $p = Start-Process -FilePath $setup -ArgumentList '/uninstall' -Wait -PassThru
-        if ($p.ExitCode -eq 0) { Write-Host "[OK] OneDrive を今のユーザー($env:USERNAME)から消しました" -ForegroundColor Green }
-        else { Write-Host "[NG] OneDrive のアンインストールに失敗しました(終了コード: $($p.ExitCode))" -ForegroundColor Red }
+    # 今のユーザーから消す(「インストールされているアプリ」に OneDrive が出ているときだけ)
+    $entry = Get-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                              'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\Uninstall\*',
+                              'HKLM:\SOFTWARE\WOW6432Node\Microsoft\Windows\CurrentVersion\Uninstall\*' -ErrorAction SilentlyContinue |
+             Where-Object { $_.DisplayName -like 'Microsoft OneDrive*' } | Select-Object -First 1
+    if (-not $entry) {
+        Write-Host "[SKIP] 今のユーザー($env:USERNAME)には OneDrive は入っていません" -ForegroundColor Yellow
+    } else {
+        # アンインストールの登録にある OneDriveSetup.exe を使う。無ければいつもの場所を探す
+        $setup = $null
+        if ("$($entry.UninstallString)" -match '^\s*"?([^"]*OneDriveSetup\.exe)"?') { $setup = $Matches[1] }
+        if (-not $setup -or -not (Test-Path $setup)) {
+            $setup = @(Find-OneDrive)[0]   # 見つかったのが1つだけでも配列として扱う(そうしないと先頭の1文字になる)
+        }
+        if (-not $setup) {
+            Write-Host '[NG] OneDrive のアンインストーラー(OneDriveSetup.exe)が見つかりません' -ForegroundColor Red
+        } else {
+            $uninstallArgs = if ("$($entry.UninstallString)" -match '/allusers') { '/uninstall /allusers' } else { '/uninstall' }
+            $p = Start-Process -FilePath $setup -ArgumentList $uninstallArgs -Wait -PassThru
+            if ($p.ExitCode -eq 0) { Write-Host "[OK] OneDrive を消しました($($entry.DisplayName))" -ForegroundColor Green }
+            else { Write-Host "[NG] OneDrive のアンインストールに失敗しました(終了コード: $($p.ExitCode))" -ForegroundColor Red }
+        }
     }
 
     # これから作るユーザーに入らないようにする(既定のユーザーの自動インストールを消す)
