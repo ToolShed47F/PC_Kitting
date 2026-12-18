@@ -222,3 +222,13 @@ Copilot に聞くときは、2 と 3 で出た表をそのまま貼って、
 ・320 ダウンロードフォルダ: 隠しファイル desktop.ini まで消していて、フォルダ名が「Downloads」と英語表示になった。desktop.ini は残すよう修正。
 ・100 プリンター: テストで「Microsoft IPP Class Driver」を使うと、実在しないIPのとき追加で止まる(本物のドライバーでは起きない)。
 ・PDF の既定(Adobe)、スタートメニューの一覧表示、スクリーンセーバー、PC名変更、SMB1 は、再起動・初回ログオン後に反映を確認。
+
+■ テンプレート(Template-ManualStep.ps1)でアプリを開く(2026-12-19 VMで確認)
+・$OPEN に書けて開けたもの:
+    フルパスの exe … 'C:\Program Files\Adobe\Acrobat DC\Acrobat\Acrobat.exe'
+    ストアのアプリ … 'shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App'(ID は Get-StartApps の AppID)
+    アプリの URI   … 'ms-windows-store:'
+    実行エイリアス … 'wt.exe'
+    登録された短い名前 … 'msedge.exe'(以前は「見つかりません」で失敗していたのを修正)
+・ストアのアプリの本体の exe は C:\Program Files\WindowsApps の中にあり、直接は開けない。AppsFolder か URI で開く。
+・入っているアプリを開いて設定するだけのときは $CHECK_NAME を空にする(書くと「もう入っている」で開かずに終わる)。
