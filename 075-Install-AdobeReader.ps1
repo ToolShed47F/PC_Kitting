@@ -11,6 +11,7 @@
 #>
 
 $PACKAGE_ID = 'Adobe.Acrobat.Reader.64-bit'
+# 取得元は winget に決めておく(Microsoft Store 側がエラーになると、どちらから入れるか聞かれて止まるため)
 
 function Exit-Script([int]$Code) {
     exit $Code
@@ -30,20 +31,20 @@ if (-not (Get-Command winget -ErrorAction SilentlyContinue)) {
 }
 
 # 既に入っているか確認
-winget list --id $PACKAGE_ID -e --accept-source-agreements | Out-Null
+winget list --id $PACKAGE_ID -e --source winget --accept-source-agreements | Out-Null
 if ($LASTEXITCODE -eq 0) {
     Write-Host '[SKIP] Adobe Acrobat Reader は既に入っています' -ForegroundColor Yellow
-    winget list --id $PACKAGE_ID -e
+    winget list --id $PACKAGE_ID -e --source winget
     Exit-Script 0
 }
 
 
 Write-Host 'インストール中です(数分かかります)...'
-winget install --id $PACKAGE_ID -e --scope machine --silent --accept-package-agreements --accept-source-agreements
+winget install --id $PACKAGE_ID -e --source winget --scope machine --silent --accept-package-agreements --accept-source-agreements
 
 if ($LASTEXITCODE -eq 0) {
     Write-Host '[OK] Adobe Acrobat Reader をインストールしました' -ForegroundColor Green
-    winget list --id $PACKAGE_ID -e
+    winget list --id $PACKAGE_ID -e --source winget
     Exit-Script 0
 } else {
     Write-Host "[NG] インストールに失敗しました(終了コード: $LASTEXITCODE)" -ForegroundColor Red
