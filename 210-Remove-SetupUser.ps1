@@ -57,8 +57,9 @@ while ($true) {
 }
 
 # 管理者が誰もいなくならないか確認
+# (ObjectClass は日本語の Windows だと「ユーザー」になるので使わず、ローカルユーザーとして引けるかで判定する)
 $admins = @(Get-LocalGroupMember -SID $SID_ADMINISTRATORS | Where-Object {
-    $_.PrincipalSource -eq 'Local' -and $_.ObjectClass -eq 'User' -and $_.SID.Value -ne $target.SID.Value
+    $_.SID.Value -ne $target.SID.Value
 } | Where-Object {
     $u = Get-LocalUser -SID $_.SID -ErrorAction SilentlyContinue
     $u -and $u.Enabled -and $u.SID.Value -notmatch '-500$'
