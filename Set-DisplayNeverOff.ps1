@@ -4,11 +4,10 @@
 
 .DESCRIPTION
     設定 →「システム」→「電源とバッテリー」→「画面とスリープ」の、画面に関するタイムアウトを全部「なし」にする。
-    Windows 11 の新しい版では画面の項目が 2 段あるので、どちらにも当たるように次の 3 つを「なし」にしている。
+    Windows 11 の新しい版では画面の項目が 2 段あるので、次の 2 つを「なし」にしている。
       - 画面をオフにするまでの時間         (VIDEOIDLE)
       - ロック中に画面をオフにするまでの時間 (VIDEOCONLOCK)
-      - 画面を暗くするまでの時間           (VIDEODIM)
-    今使っている電源プランに設定する(PC全体に効く)。スリープの設定は変えない。
+    今使っている電源プランに設定する(PC全体に効く)。スリープや画面を暗くする設定などほかは変えない。
 
 .EXAMPLE
     .\Set-DisplayNeverOff.ps1
@@ -22,7 +21,6 @@ $SUB_VIDEO = '7516b95f-f776-4464-8c53-06167f40cc99'
 $SETTINGS = @(
     [pscustomobject]@{ Name = '画面をオフにする';           Guid = '3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e' }   # VIDEOIDLE
     [pscustomobject]@{ Name = 'ロック中に画面をオフにする'; Guid = '8ec4b3a5-6868-48c2-be75-4f3044be88a7' }   # VIDEOCONLOCK
-    [pscustomobject]@{ Name = '画面を暗くする';             Guid = '17aaa29b-8b43-4b94-aafe-35f64daaf1ee' }   # VIDEODIM
 )
 
 # 今の値(秒)を電源接続時・バッテリー駆動時の順で返す。この PC に無い設定なら $null
