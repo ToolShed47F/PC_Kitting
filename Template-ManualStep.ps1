@@ -13,7 +13,11 @@
       - インストーラー(.exe / .msi)… 例: '\\fileserver\soft\Foo\setup.exe'
       - このスクリプトと同じフォルダから見た場所 … 例: 'installer\setup.exe'
       - 設定画面 … 例: 'ms-settings:printers'(設定アプリのプリンター)、'control.exe' など
+      - 入っているアプリ … 例: 'C:\Program Files\Adobe\Acrobat DC\Acrobat\Acrobat.exe'、'msedge.exe'(登録されている短い名前)
+      - ストアのアプリ … 例: 'shell:AppsFolder\Microsoft.WindowsCalculator_8wekyb3d8bbwe!App'(ID は Get-StartApps で調べる)、
+                          'ms-windows-store:'(アプリの URI)、'wt.exe'(実行エイリアス)
       - そのほか、ダブルクリックで開けるもの(.lnk、フォルダーなど)
+    すでに入っているアプリを開いて設定するだけのときは、$CHECK_NAME は空にする(書くと「もう入っている」で何もせず終わる)。
 
 .EXAMPLE
     .\092-Install-Foo.ps1
@@ -59,16 +63,29 @@ if ($before.Count -gt 0) {
     exit 0
 }
 
+# Windows に登録されているアプリの短い名前か(msedge.exe、excel.exe など。「ファイル名を指定して実行」で開けるもの)
+function Test-AppPath([string]$Name) {
+    if (-not $Name -or $Name -match '[\\/]') { return $false }
+    if ($Name -notmatch '\.exe$') { $Name = "$Name.exe" }
+    foreach ($root in 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\App Paths',
+                      'HKCU:\Software\Microsoft\Windows\CurrentVersion\App Paths') {
+        if (Test-Path -LiteralPath (Join-Path $root $Name)) { return $true }
+    }
+    return $false
+}
+
 # 2. 開くものの場所を確かめる(ms-settings: のようなものはそのまま開く)
 $target = $OPEN
 if ($target -notmatch '^[a-zA-Z][a-zA-Z0-9+.-]+:(?!\\)') {
+    $short = (-not [IO.Path]::IsPathRooted($target)) -and (Test-AppPath $target)
     if (-not [IO.Path]::IsPathRooted($target)) {
         $local = Join-Path $PSScriptRoot $target
         if (Test-Path -LiteralPath $local) { $target = $local }
         elseif (Get-Command $target -CommandType Application -ErrorAction SilentlyContinue) { }   # control.exe など Windows にあるもの
+        elseif ($short) { }                                                                         # msedge.exe など登録されているアプリ
         else { $target = $local }
     }
-    if ((Test-Path -LiteralPath $target) -or (Get-Command $target -CommandType Application -ErrorAction SilentlyContinue)) {
+    if ($short -or (Test-Path -LiteralPath $target) -or (Get-Command $target -CommandType Application -ErrorAction SilentlyContinue)) {
         # 見つかった
     } else {
         Write-Host "[NG] 開くものが見つかりません: $target" -ForegroundColor Red
