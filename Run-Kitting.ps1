@@ -112,54 +112,154 @@ if (-not $ph.Admin -and $isAdmin) {
 
 $here = $PSScriptRoot
 $log  = Join-Path $here ("kitting_{0}_{1:yyyyMMdd_HHmmss}.log" -f $Phase, (Get-Date))
-function Log($m) { $m | Tee-Object -FilePath $log -Append }
+
+# ───────── 見た目のための関数 ─────────
+$RULE_W = 66   # 線の長さ(半角の文字数)
+
+# 画面に色付きで出して、ログにも同じ文字を残す
+function Out-Line([string]$Text = '', [string]$Color = 'Gray') {
+    Write-Host $Text -ForegroundColor $Color
+    Add-Content -Path $log -Value $Text -Encoding UTF8
+}
+# 全角は2、半角は1として見た目の幅を数える
+function Get-DisplayWidth([string]$s) {
+    $w = 0
+    foreach ($c in $s.ToCharArray()) { if ([int]$c -gt 0xFF) { $w += 2 } else { $w += 1 } }
+    $w
+}
+# 見た目の幅でそろえる(右に空白を足す)
+function Format-Pad([string]$s, [int]$Width) {
+    $s + (' ' * [Math]::Max(0, $Width - (Get-DisplayWidth $s)))
+}
+function Format-Elapsed([TimeSpan]$t) {
+    if ($t.TotalSeconds -lt 60) { return '{0}秒' -f [int][Math]::Floor($t.TotalSeconds) }
+    if ($t.TotalHours -lt 1)    { return '{0}分{1:00}秒' -f [int][Math]::Floor($t.TotalMinutes), $t.Seconds }
+    '{0}時間{1:00}分' -f [int][Math]::Floor($t.TotalHours), $t.Minutes
+}
+function Set-Title([string]$s) {
+    try { $Host.UI.RawUI.WindowTitle = $s } catch { }
+}
+
+# 下の $Run の行に書いた説明(# のあと)を、番号ごとに読み取って画面に出す
+$desc = @{}
+foreach ($line in (Get-Content -Path $PSCommandPath -Encoding UTF8)) {
+    if ($line -match '^\s*(\d+)\s*#\s*(.+?)\s*$') { $desc[[int]$Matches[1]] = $Matches[2] }
+}
 
 # フォルダ内の「先頭が数字の *.ps1」を 番号→ファイル で対応付ける(親自身は除外)
 $byNum = @{}
+$dupWarn = @()
 Get-ChildItem -Path $here -Filter *.ps1 -File | ForEach-Object {
     if ($_.FullName -eq $PSCommandPath) { return }
     if ($_.Name -match '^\s*(\d+)') {
         $n = [int]$Matches[1]
         if ($byNum.ContainsKey($n)) {
-            Log "[WARN] 番号が重複しています: $n -> $($byNum[$n].Name) / $($_.Name)(先に見つかった方を使用)"
+            $dupWarn += "番号が重複しています: $n -> $($byNum[$n].Name) / $($_.Name)(先に見つかった方を使用)"
         } else {
             $byNum[$n] = $_
         }
     }
 }
 
-Log "=== キッティング開始: $(Get-Date -Format 'yyyy-MM-dd HH:mm:ss') / $($ph.Label) / ユーザー: $env:USERNAME ==="
-Log "ログ: $log`n"
+# この段で流す番号
+$steps = @($Run | ForEach-Object { [int]$_ } | Where-Object { $_ -ge $ph.Min -and $_ -le $ph.Max })
+$total = $steps.Count
 
-$ok = 0; $ng = 0; $skip = 0
-foreach ($n in $Run) {
-    $n = [int]$n
-    if ($n -lt $ph.Min -or $n -gt $ph.Max) { continue }   # ほかの段のステップは流さない
+# ───────── 開始の看板 ─────────
+$cs = Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue
+$model = if ($cs) { ('{0} {1}' -f $cs.Manufacturer, $cs.Model).Trim() } else { '不明' }
+$startAt = Get-Date
+
+Out-Line ''
+Out-Line ('=' * $RULE_W) 'Cyan'
+Out-Line '   P C   キ ッ テ ィ ン グ' 'White'
+Out-Line ('   ' + $ph.Label) 'Cyan'
+Out-Line ('-' * $RULE_W) 'DarkCyan'
+Out-Line ('   PC名     : ' + $env:COMPUTERNAME) 'Gray'
+Out-Line ('   機種     : ' + $model) 'Gray'
+Out-Line ('   ユーザー : ' + $env:USERNAME + $(if ($isAdmin) { '(管理者として実行中)' } else { '' })) 'Gray'
+Out-Line ('   開始     : ' + $startAt.ToString('yyyy-MM-dd HH:mm:ss')) 'Gray'
+Out-Line ('   手順の数 : ' + $total) 'Gray'
+Out-Line ('   ログ     : ' + $log) 'DarkGray'
+Out-Line ('=' * $RULE_W) 'Cyan'
+foreach ($w in $dupWarn) { Out-Line "  [注意] $w" 'Yellow' }
+
+# ───────── 1つずつ実行 ─────────
+$results = @()
+$i = 0
+foreach ($n in $steps) {
+    $i++
+    $label = if ($desc.ContainsKey($n)) { $desc[$n] } else { '' }
+    $counter = '[{0,2}/{1}]' -f $i, $total
+    Set-Title ("キッティング 第{0}段  {1}  {2:000} {3}" -f $Phase, $counter, $n, $label)
+
+    Out-Line ''
+    Out-Line ('-' * $RULE_W) 'DarkCyan'
+    Out-Line (" {0}  {1:000}  {2}" -f $counter, $n, $label) 'White'
     $file = $byNum[$n]
     if (-not $file) {
-        Log "[SKIP] 番号 $n に対応する *.ps1 が見つかりません"
-        $skip++
+        Out-Line ('-' * $RULE_W) 'DarkCyan'
+        Out-Line "  － 番号 $n の *.ps1 が見つかりません" 'Yellow'
+        $results += [pscustomobject]@{ Num = $n; Label = $label; State = 'NONE'; Note = 'ファイルなし'; Time = [TimeSpan]::Zero }
         continue
     }
+    Out-Line ("      " + $file.Name) 'DarkGray'
+    Out-Line ('-' * $RULE_W) 'DarkCyan'
 
-    Log "`n=== [$n] $($file.Name) ==="
+    $sw = [Diagnostics.Stopwatch]::StartNew()
+    $state = 'OK'; $note = ''
     $global:LASTEXITCODE = 0   # 子のスクリプトの exit はグローバルの値に入るので、グローバルの方を見る
     try {
         & $file.FullName
         if ($global:LASTEXITCODE -and $global:LASTEXITCODE -ne 0) {
-            Log "[NG] [$n] $($file.Name): 終了コード $global:LASTEXITCODE"
-            $ng++
-            if ($StopOnError) { Log '  -StopOnError のため中断します。'; break }
-        } else {
-            Log "[OK] [$n] $($file.Name)"
-            $ok++
+            $state = 'NG'; $note = "終了コード $global:LASTEXITCODE"
         }
     } catch {
-        Log "[NG] [$n] $($file.Name): $($_.Exception.Message)"
-        $ng++
-        if ($StopOnError) { Log '  -StopOnError のため中断します。'; break }
+        $state = 'NG'; $note = $_.Exception.Message
+    }
+    $sw.Stop()
+    $el = Format-Elapsed $sw.Elapsed
+
+    if ($state -eq 'OK') {
+        Out-Line ("  ○ 成功   ({0})" -f $el) 'Green'
+    } else {
+        Out-Line ("  × 失敗   {0}   ({1})" -f $note, $el) 'Red'
+    }
+    $results += [pscustomobject]@{ Num = $n; Label = $label; State = $state; Note = $note; Time = $sw.Elapsed }
+
+    if ($state -eq 'NG' -and $StopOnError) {
+        Out-Line '  -StopOnError のため、ここで止めます。' 'Yellow'
+        break
     }
 }
 
-Log "`n=== 完了: 成功 $ok / 失敗 $ng / スキップ $skip ==="
-Log "ログ: $log"
+# ───────── 結果のまとめ ─────────
+$ok   = @($results | Where-Object State -eq 'OK').Count
+$ng   = @($results | Where-Object State -eq 'NG').Count
+$none = @($results | Where-Object State -eq 'NONE').Count
+$allTime = Format-Elapsed ((Get-Date) - $startAt)
+
+Out-Line ''
+Out-Line ''
+Out-Line ('=' * $RULE_W) 'Cyan'
+Out-Line ('   結果   ' + $ph.Label) 'White'
+Out-Line ('-' * $RULE_W) 'DarkCyan'
+foreach ($r in $results) {
+    switch ($r.State) {
+        'OK'    { $mark = '○'; $color = 'Green' }
+        'NG'    { $mark = '×'; $color = 'Red' }
+        default { $mark = '－'; $color = 'Yellow' }
+    }
+    $time = if ($r.State -eq 'NONE') { '' } else { Format-Elapsed $r.Time }
+    $time = (' ' * [Math]::Max(0, 8 - (Get-DisplayWidth $time))) + $time   # 時間は右にそろえる
+    $line = '   {0} {1:000}  {2}{3}' -f $mark, $r.Num, (Format-Pad $r.Label 44), $time
+    Out-Line $line $color
+    if ($r.State -ne 'OK' -and $r.Note) { Out-Line ('          ' + $r.Note) $color }
+}
+Out-Line ('-' * $RULE_W) 'DarkCyan'
+$sumColor = if ($ng -gt 0) { 'Red' } elseif ($none -gt 0) { 'Yellow' } else { 'Green' }
+Out-Line ('   成功 {0}  /  失敗 {1}  /  見つからない {2}      かかった時間 {3}' -f $ok, $ng, $none, $allTime) $sumColor
+Out-Line ('   ログ: ' + $log) 'DarkGray'
+Out-Line ('=' * $RULE_W) 'Cyan'
+
+Set-Title ("キッティング 第{0}段  完了  成功 {1} / 失敗 {2}" -f $Phase, $ok, $ng)
