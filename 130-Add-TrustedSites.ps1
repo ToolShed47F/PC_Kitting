@@ -38,7 +38,6 @@ $LEVEL_LABEL    = '中高'
 $SECOND_LEVEL = 'co|or|ne|ac|go|gr|ed|lg|ad|com|net|org|gov|edu'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

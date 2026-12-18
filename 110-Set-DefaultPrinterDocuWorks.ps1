@@ -23,7 +23,6 @@ $WIN_KEY     = 'Software\Microsoft\Windows NT\CurrentVersion\Windows'
 $RUNONCE_KEY = 'Software\Microsoft\Windows\CurrentVersion\RunOnce'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

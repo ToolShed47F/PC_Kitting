@@ -17,7 +17,6 @@
 $ACTION_JA = @{ 0 = '何もしない'; 1 = 'スリープ状態'; 2 = '休止状態'; 3 = 'シャットダウン' }
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

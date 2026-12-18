@@ -17,7 +17,6 @@
 $SID_ADMINISTRATORS = 'S-1-5-32-544'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

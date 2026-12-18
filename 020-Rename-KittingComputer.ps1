@@ -15,7 +15,6 @@
 #>
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -43,9 +42,10 @@ else                  { Write-Host '  ドメイン: 参加していない' }
 
 # 1. 新しいPC名
 while ($true) {
-    $newName = (Read-Host "`n新しいPC名").Trim()
+    $newName = (Read-Host "`n新しいPC名(Enterだけで変更しない)").Trim()
     if (-not $newName) {
-        Write-Host '  空にはできません。' -ForegroundColor Yellow; continue
+        Write-Host "[SKIP] PC名は変更しませんでした(今のまま: $current)" -ForegroundColor Yellow
+        Exit-Script 0
     }
     if ($newName.Length -gt 15) {
         Write-Host '  15文字以内にしてください(16文字以上だと名前が2つにずれる)。' -ForegroundColor Yellow; continue

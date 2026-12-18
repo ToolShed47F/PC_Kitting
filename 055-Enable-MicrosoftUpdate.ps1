@@ -87,7 +87,11 @@ $afterUX  = (Get-UXSwitch) -eq 1
 Write-Host "`n  設定後: Microsoft Update の登録 $(Format-OnOff $afterReg) / 設定アプリのスイッチ $(Format-OnOff $afterUX)"
 
 if ($afterReg -and $afterUX) {
-    Write-Host '[OK] 「その他の Microsoft 製品の更新プログラムを受け取る」をオンにしました' -ForegroundColor Green
+    if ($beforeReg -and $beforeUX) {
+        Write-Host '[OK] 「その他の Microsoft 製品の更新プログラムを受け取る」はすでにオンでした' -ForegroundColor Green
+    } else {
+        Write-Host '[OK] 「その他の Microsoft 製品の更新プログラムを受け取る」をオンにしました' -ForegroundColor Green
+    }
     Write-Host '     設定アプリを開いていた場合は、一度閉じて開き直すと表示が変わります。'
     Exit-Script 0
 } else {

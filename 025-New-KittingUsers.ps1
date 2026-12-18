@@ -39,10 +39,12 @@ function Read-YesNo([string]$Message) {
     }
 }
 
-function Read-UserName([string]$Label) {
+function Read-UserName([string]$Label, [switch]$AllowSkip) {
     while ($true) {
-        $name = (Read-Host "$Label のユーザー名(ログオン名)").Trim()
+        $prompt = if ($AllowSkip) { "$Label のユーザー名(ログオン名、Enterだけでユーザー作成をとばす)" } else { "$Label のユーザー名(ログオン名)" }
+        $name = (Read-Host $prompt).Trim()
         if (-not $name) {
+            if ($AllowSkip) { return '' }
             Write-Host '  空にはできません。' -ForegroundColor Yellow
             continue
         }
@@ -111,7 +113,11 @@ Write-Host '=== ローカルユーザーの作成 ===' -ForegroundColor Cyan
 
 # 1. 管理者ユーザー
 Write-Host "`n--- 管理者ユーザー(Administrators、パスワード無期限) ---"
-$adminName = Read-UserName '管理者'
+$adminName = Read-UserName '管理者' -AllowSkip
+if (-not $adminName) {
+    Write-Host '[SKIP] ユーザーは作成しませんでした(作成済みのときなど)' -ForegroundColor Yellow
+    Exit-Script 0
+}
 $adminFull = Read-Host '管理者 のフルネーム(Enterで「管理者」)'
 if (-not $adminFull) { $adminFull = '管理者' }
 $adminPw = Read-Password $adminName

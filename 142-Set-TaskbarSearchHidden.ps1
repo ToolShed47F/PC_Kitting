@@ -23,7 +23,6 @@ $SEARCH_KEY  = 'Software\Microsoft\Windows\CurrentVersion\Search'
 $HIDDEN      = 0   # 0 = 非表示 / 1 = 検索アイコンのみ / 2 = 検索ボックス / 3 = 検索アイコンとラベル
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

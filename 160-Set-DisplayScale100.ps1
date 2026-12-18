@@ -90,7 +90,6 @@ public static class KittingDpi {
 '@
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

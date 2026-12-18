@@ -35,7 +35,6 @@ $RESULT_JA = @{
 }
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
@@ -59,8 +58,8 @@ Write-Host '=== HP のドライバーなどをまとめて入れる(HP Image Ass
 $cs = Get-CimInstance Win32_ComputerSystem
 Write-Host "  メーカー: $($cs.Manufacturer)  機種: $($cs.Model)"
 if ($cs.Manufacturer -notmatch 'HP|Hewlett') {
-    Write-Host 'HP製のPCではないので、使えません。' -ForegroundColor Red
-    Exit-Script 1
+    Write-Host '[SKIP] HP製のPCではないので、何もしません。' -ForegroundColor Yellow
+    Exit-Script 0
 }
 
 # HP Image Assistant の場所

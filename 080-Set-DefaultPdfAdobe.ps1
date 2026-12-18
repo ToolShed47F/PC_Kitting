@@ -25,7 +25,6 @@ $XML_PATH = Join-Path $WORK_DIR 'DefaultAppAssociations.xml'
 $ADOBE_PROGIDS = @('Acrobat.Document.DC', 'AcroExch.Document.DC')
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

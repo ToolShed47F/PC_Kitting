@@ -27,7 +27,6 @@ param(
 $RESTORE_URLS = 4   # 「これらのページを開く」
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

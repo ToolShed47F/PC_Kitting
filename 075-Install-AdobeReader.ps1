@@ -13,7 +13,6 @@
 $PACKAGE_ID = 'Adobe.Acrobat.Reader.64-bit'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

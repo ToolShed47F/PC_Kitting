@@ -22,7 +22,6 @@ $START_KEY   = 'Software\Microsoft\Windows\CurrentVersion\Start'
 $VIEW_LIST   = 2   # 0 = カテゴリ / 1 = グリッド / 2 = 一覧
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

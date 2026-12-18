@@ -24,7 +24,6 @@ $SID_EVERYONE = 'S-1-1-0'
 
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 

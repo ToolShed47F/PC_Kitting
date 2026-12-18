@@ -26,7 +26,6 @@ $HIVE_NAME   = 'KittingDefault'
 $DEFAULT_DAT = 'C:\Users\Default\NTUSER.DAT'
 
 function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
     exit $Code
 }
 
