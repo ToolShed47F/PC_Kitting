@@ -9,7 +9,8 @@
       第3段(番号 300~)    … 使用者ユーザーでログオンして、そのユーザーで流す(管理者でなくてよい)
     - 同じフォルダにある「先頭が数字の *.ps1」を 番号→ファイル で対応付ける。
     - 実行するステップは下の $Run に「番号」で並べる。順番は書いた順。
-    - やらないステップは行頭に # を付けてコメントアウトすれば除外できる。
+    - やらないステップは「0_流す手順を選ぶ.bat」で、上下キーとスペースでオフにできる(手順の選択.txt に残る)。
+      行頭に # を付けてコメントアウトしても除外できる。
     - 各ステップの成否はログ(kitting_段_日時.log)に残す。既定は失敗しても続行。
 
 .EXAMPLE
@@ -28,7 +29,7 @@ param(
 
 # ───────────────────────────────────────────────
 # 実行するステップ(番号)。この順に実行する。
-# やらないものは行頭に # を付けて除外する。
+# やらないものは「0_流す手順を選ぶ.bat」でオフにする(手順の選択.txt に残る)。行頭に # を付けて除外してもよい。
 # ───────────────────────────────────────────────
 $Run = @(
     # --- 第1段(1~199): 管理者で実行(使用者ユーザーが初めてログオンする前) ---
@@ -171,7 +172,17 @@ Get-ChildItem -Path $here -Filter *.ps1 -File | ForEach-Object {
 
 # この段で流す番号
 $steps = @($Run | ForEach-Object { [int]$_ } | Where-Object { $_ -ge $ph.Min -and $_ -le $ph.Max })
-$total = $steps.Count
+
+# 「0_流す手順を選ぶ.bat」でオフにした番号(手順の選択.txt。無ければ全部流す)
+$SELECT_FILE = Join-Path $here '手順の選択.txt'
+$offSet = @{}
+if (Test-Path -LiteralPath $SELECT_FILE) {
+    foreach ($line in (Get-Content -LiteralPath $SELECT_FILE -Encoding UTF8)) {
+        if ($line -match '^\s*(\d+)\s*$') { $offSet[[int]$Matches[1]] = $true }
+    }
+}
+$offCount = @($steps | Where-Object { $offSet.ContainsKey($_) }).Count
+$total = $steps.Count - $offCount
 
 # ───────── 開始の看板 ─────────
 $cs = Get-CimInstance Win32_ComputerSystem -ErrorAction SilentlyContinue
@@ -187,7 +198,7 @@ Out-Line ('   PC名     : ' + $env:COMPUTERNAME) 'Gray'
 Out-Line ('   機種     : ' + $model) 'Gray'
 Out-Line ('   ユーザー : ' + $env:USERNAME + $(if ($isAdmin) { '(管理者として実行中)' } else { '' })) 'Gray'
 Out-Line ('   開始     : ' + $startAt.ToString('yyyy-MM-dd HH:mm:ss')) 'Gray'
-Out-Line ('   手順の数 : ' + $total) 'Gray'
+Out-Line ('   手順の数 : ' + $total + $(if ($offCount) { "(オフにした手順 $offCount)" } else { '' })) 'Gray'
 Out-Line ('   ログ     : ' + $log) 'DarkGray'
 Out-Line ('=' * $RULE_W) 'Cyan'
 foreach ($w in $dupWarn) { Out-Line "  [注意] $w" 'Yellow' }
@@ -196,8 +207,12 @@ foreach ($w in $dupWarn) { Out-Line "  [注意] $w" 'Yellow' }
 $results = @()
 $i = 0
 foreach ($n in $steps) {
-    $i++
     $label = if ($desc.ContainsKey($n)) { $desc[$n] } else { '' }
+    if ($offSet.ContainsKey($n)) {   # 選択でオフにした手順は流さない
+        $results += [pscustomobject]@{ Num = $n; Label = $label; State = 'OFF'; Note = ''; Time = [TimeSpan]::Zero }
+        continue
+    }
+    $i++
     $counter = '[{0,2}/{1}]' -f $i, $total
     Set-Title ("キッティング 第{0}段  {1}  {2:000} {3}" -f $Phase, $counter, $n, $label)
 
@@ -245,6 +260,7 @@ foreach ($n in $steps) {
 $ok   = @($results | Where-Object State -eq 'OK').Count
 $ng   = @($results | Where-Object State -eq 'NG').Count
 $none = @($results | Where-Object State -eq 'NONE').Count
+$off  = @($results | Where-Object State -eq 'OFF').Count
 $allTime = Format-Elapsed ((Get-Date) - $startAt)
 
 Out-Line ''
@@ -256,9 +272,10 @@ foreach ($r in $results) {
     switch ($r.State) {
         'OK'    { $mark = '○'; $color = 'Green' }
         'NG'    { $mark = '×'; $color = 'Red' }
+        'OFF'   { $mark = '－'; $color = 'DarkGray' }
         default { $mark = '－'; $color = 'Yellow' }
     }
-    $time = if ($r.State -eq 'NONE') { '' } else { Format-Elapsed $r.Time }
+    $time = switch ($r.State) { 'NONE' { '' } 'OFF' { 'オフ' } default { Format-Elapsed $r.Time } }
     $time = (' ' * [Math]::Max(0, 8 - (Get-DisplayWidth $time))) + $time   # 時間は右にそろえる
     $line = '   {0} {1:000}  {2}{3}' -f $mark, $r.Num, (Format-Pad $r.Label 44), $time
     Out-Line $line $color
@@ -266,7 +283,7 @@ foreach ($r in $results) {
 }
 Out-Line ('-' * $RULE_W) 'DarkCyan'
 $sumColor = if ($ng -gt 0) { 'Red' } elseif ($none -gt 0) { 'Yellow' } else { 'Green' }
-Out-Line ('   成功 {0}  /  失敗 {1}  /  見つからない {2}      かかった時間 {3}' -f $ok, $ng, $none, $allTime) $sumColor
+Out-Line ('   成功 {0}  /  失敗 {1}  /  見つからない {2}  /  オフ {3}    かかった時間 {4}' -f $ok, $ng, $none, $off, $allTime) $sumColor
 Out-Line ('   ログ: ' + $log) 'DarkGray'
 Out-Line ('=' * $RULE_W) 'Cyan'
 
