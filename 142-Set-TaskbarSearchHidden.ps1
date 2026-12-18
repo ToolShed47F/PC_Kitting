@@ -29,6 +29,9 @@ function Exit-Script([int]$Code) {
 function Set-SearchHidden([string]$Key) {
     if (-not (Test-Path -LiteralPath $Key)) { New-Item -Path $Key -Force -ErrorAction Stop | Out-Null }  # 既にあるキーに -Force を付けると中身が消えるので、無いときだけ作る
     Set-ItemProperty -LiteralPath $Key -Name SearchboxTaskbarMode -Value $HIDDEN -Type DWord -ErrorAction Stop
+    # SearchboxTaskbarModeCache が無いと、Windows が初めてのログオンで SearchboxTaskbarMode を 2(検索ボックス)に戻してしまう。
+    # 一緒に書いておくと、初めてログオンしたユーザーでも非表示のままになる。
+    Set-ItemProperty -LiteralPath $Key -Name SearchboxTaskbarModeCache -Value $HIDDEN -Type DWord -ErrorAction Stop
 }
 
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
