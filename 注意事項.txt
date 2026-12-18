@@ -122,3 +122,38 @@ Run-Kitting.bat は右クリック →「管理者として実行」で開く。
 
 画面とまだ見比べきれていないもの
   046 画面のタイムアウトの2段目 … VM には画面の項目が1段しかないので、ノートの実機で、2段目が「なし」になるか確かめる。
+
+
+■ ノートの実機で、046(画面のタイムアウト)が画面と同じか確かめる手順
+
+画面の項目が2段あるノートで、2段目がスクリプトの変える設定と同じかを確かめる。
+結果は文字で出るので、そのまま Copilot などに貼って見てもらえる。
+
+1. 管理者の PowerShell を開いて、下の1行を貼って Enter(画面の設定を一覧で出す道具を用意する)
+
+function Show-Video { $cur = $null; $rows = @(); foreach ($l in (powercfg /qh SCHEME_CURRENT 7516b95f-f776-4464-8c53-06167f40cc99)) { if ($l -match 'GUID:\s*([0-9a-fA-F-]{36})\s+\((.+)\)') { if ($cur -and $null -ne $cur.AC) { $rows += $cur }; $cur = [pscustomobject]@{ GUID = $Matches[1]; Name = $Matches[2]; AC = $null; DC = $null } } elseif ($cur -and $l -match '\bAC\b.*(0x[0-9a-fA-F]{8})') { $cur.AC = [Convert]::ToInt32($Matches[1], 16) } elseif ($cur -and $l -match '\bDC\b.*(0x[0-9a-fA-F]{8})') { $cur.DC = [Convert]::ToInt32($Matches[1], 16) } }; if ($cur -and $null -ne $cur.AC) { $rows += $cur }; $rows | Format-Table GUID, Name, AC, DC -AutoSize }
+
+   (AC が電源接続時、DC がバッテリー駆動時。数字は秒。0 は「なし」)
+
+2. 2段目がどの設定か調べる
+   設定アプリの「画面とスリープ」で、4つの項目をそれぞれ違う時間にする。例:
+     1段目 電源接続時 2分 / バッテリー駆動時 3分
+     2段目 電源接続時 5分 / バッテリー駆動時 10分
+   そのあと PowerShell で  Show-Video  と打って Enter。
+   2段目に入れた時間(5分=300、10分=600)になっている行が、2段目の正体。
+     GUID が 8ec4b3a5-6868-48c2-be75-4f3044be88a7 の行 … スクリプトの「ロック中に画面をオフにする」と同じ。問題なし
+     ほかの GUID の行 … スクリプトは2段目を変えていない。その GUID を伝えて、スクリプトに足すか相談する
+   (1段目の時間は 3c0bc021-c8a8-4e07-a973-6b14cbcb2b7e の行に出るはず)
+
+3. 画面で「なし」にしたときと、スクリプトで「なし」にしたときを比べる
+   (1) 設定アプリで4つとも「なし」にして、  Show-Video | Out-File C:\gui.txt  と打つ
+   (2) 設定アプリで4つをまた2の時間に戻す
+   (3) 046-Set-DisplayNeverOff.ps1 を流して、  Show-Video | Out-File C:\script.txt  と打つ
+   (4)  Compare-Object (Get-Content C:\gui.txt) (Get-Content C:\script.txt)  と打つ
+       何も出なければ、画面でやったときとまったく同じ。
+       何か出たら、<= が画面だけで変わった行、=> がスクリプトだけで変わった行。
+
+Copilot に聞くときは、2 と 3 で出た表をそのまま貼って、
+「Windows の電源設定で、画面の設定アプリの操作とスクリプトの結果が同じか確かめたい。
+ この表は powercfg の SUB_VIDEO の一覧(AC=電源接続時、DC=バッテリー駆動時、秒)」
+と書き添えると話が早い。
