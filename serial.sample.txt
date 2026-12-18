@@ -15,7 +15,7 @@
 #   SourcePath : Setup.exe のあるフォルダ(共有フォルダ可)。
 #
 # 注意:
-#   - serial.txt には本物のシリアルを書くので、GitHub等の公開先には置かないこと。
+#   - serial.txt には本物のシリアルを書くので、取り扱いに注意すること。
 #   - serial.txt があると対話なしで実行する。値が不正だとエラーで止まる(手入力には戻らない)。
 
 Serial=DW23-A2XX-XXXX-XXXX-XXXX

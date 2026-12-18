@@ -6,7 +6,6 @@
 #   3. Install-Office.ps1 を実行すると office.txt から自動で読み込む
 #
 # 注意:
-#   - office.txt は .gitignore 済み。
 #   - "#" で始まる行と空行は無視される。
 #   - 相対パスなら、スクリプトのフォルダから見た場所になる(例: Office\setup.exe)。
 #   - SetupPath:  Office展開ツールの setup.exe の場所(必須)。

@@ -45,7 +45,7 @@ Write-Host '=== DocuWorks 8 のインストール ===' -ForegroundColor Cyan
 #   書式は「キー=値」。# で始まる行と空行は無視。値の前後の空白と引用符は除去する。
 #   設定ファイルがあれば対話なし(無人実行向け)。無ければ手入力に切り替える。
 #   -SourcePath 引数があれば設定ファイルより優先。
-#   ※ serial.txt には本物のシリアルを書くので取り扱いに注意(GitHub等の公開先に置かないこと)。
+#   ※ serial.txt には本物のシリアルを書くので取り扱いに注意。
 $cfg = @{}
 $cfgFile = Join-Path $PSScriptRoot 'serial.txt'
 $cfgExists = Test-Path $cfgFile
