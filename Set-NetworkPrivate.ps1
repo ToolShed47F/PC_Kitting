@@ -15,11 +15,6 @@
     設定されるのは今つながっているネットワークだけ。あとで初めてつなぐWi-Fiなどは、そのとき改めて設定する。
 #>
 
-function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
-    exit $Code
-}
-
 $CATEGORY_JA = @{ Public = 'パブリック'; Private = 'プライベート'; DomainAuthenticated = 'ドメイン' }
 
 function Show-Profiles($Profiles) {
@@ -32,7 +27,7 @@ function Show-Profiles($Profiles) {
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'PowerShellを「管理者として実行」で開き直してください。' -ForegroundColor Red
-    Exit-Script 1
+    exit 1
 }
 
 Write-Host '=== ネットワークをプライベートにする ===' -ForegroundColor Cyan
@@ -40,7 +35,7 @@ Write-Host '=== ネットワークをプライベートにする ===' -Foregroun
 $all = @(Get-NetConnectionProfile)
 if ($all.Count -eq 0) {
     Write-Host 'つながっているネットワークがありません。LANケーブルかWi-Fiをつないでから実行してください。' -ForegroundColor Yellow
-    Exit-Script 1
+    exit 1
 }
 Write-Host "`n--- 今つながっているネットワーク ---"
 Show-Profiles $all
@@ -48,7 +43,7 @@ Show-Profiles $all
 $targets = @($all | Where-Object NetworkCategory -eq 'Public')
 if ($targets.Count -eq 0) {
     Write-Host 'パブリックのネットワークはありません。変更は不要です。' -ForegroundColor Green
-    Exit-Script 0
+    exit 0
 }
 
 Write-Host "--- プライベートにするもの ---" -ForegroundColor Cyan
@@ -67,5 +62,5 @@ foreach ($t in $targets) {
 
 Write-Host "`n--- 変更後 ---"
 Show-Profiles @(Get-NetConnectionProfile)
-if ($ng) { Exit-Script 1 }
-Exit-Script 0
+if ($ng) { exit 1 }
+exit 0

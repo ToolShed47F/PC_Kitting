@@ -22,11 +22,6 @@
     ネットワークがパブリックのままだとこの設定は効かないので、先に Set-NetworkPrivate.ps1 でプライベートにしておく。
 #>
 
-function Exit-Script([int]$Code) {
-    Read-Host "`nEnterキーで終了します" | Out-Null
-    exit $Code
-}
-
 # 「ファイルとプリンターの共有」グループの内部の名前
 $FPS_GROUP = '@FirewallAPI.dll,-28502'
 
@@ -49,7 +44,7 @@ function Show-Rules($Rules) {
 $principal = [Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()
 if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administrator)) {
     Write-Host 'PowerShellを「管理者として実行」で開き直してください。' -ForegroundColor Red
-    Exit-Script 1
+    exit 1
 }
 
 Write-Host '=== プライベート ネットワークの「ファイルとプリンターの共有」をオンにする ===' -ForegroundColor Cyan
@@ -70,7 +65,7 @@ if ($profiles.Count -gt 0) {
 $rules = @(Get-NetFirewallRule -Group $FPS_GROUP -ErrorAction SilentlyContinue | Where-Object { Test-PrivateRule $_ })
 if ($rules.Count -eq 0) {
     Write-Host '「ファイルとプリンターの共有」のファイアウォール規則が見つかりませんでした。' -ForegroundColor Red
-    Exit-Script 1
+    exit 1
 }
 
 Write-Host "`n--- 変更前(プライベートに効く規則) ---"
@@ -124,5 +119,5 @@ if ($svc) {
 
 Write-Host "`n--- 変更後(プライベートに効く規則) ---"
 Show-Rules @(Get-NetFirewallRule -Group $FPS_GROUP -ErrorAction SilentlyContinue | Where-Object { Test-PrivateRule $_ })
-if ($ng) { Exit-Script 1 }
-Exit-Script 0
+if ($ng) { exit 1 }
+exit 0
