@@ -127,8 +127,16 @@ function Get-DisplayWidth([string]$s) {
     foreach ($c in $s.ToCharArray()) { if ([int]$c -gt 0xFF) { $w += 2 } else { $w += 1 } }
     $w
 }
-# 見た目の幅でそろえる(右に空白を足す)
+# 見た目の幅でそろえる(右に空白を足す。長すぎるときは切って .. を付ける)
 function Format-Pad([string]$s, [int]$Width) {
+    if ((Get-DisplayWidth $s) -gt $Width) {
+        $cut = ''
+        foreach ($c in $s.ToCharArray()) {
+            if ((Get-DisplayWidth ($cut + $c)) -gt ($Width - 2)) { break }
+            $cut += $c
+        }
+        $s = $cut + '..'
+    }
     $s + (' ' * [Math]::Max(0, $Width - (Get-DisplayWidth $s)))
 }
 function Format-Elapsed([TimeSpan]$t) {
