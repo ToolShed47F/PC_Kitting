@@ -129,6 +129,13 @@ Run-Kitting.bat は右クリック →「管理者として実行」で開く。
 画面の項目が2段あるノートで、2段目がスクリプトの変える設定と同じかを確かめる。
 結果は文字で出るので、そのまま Copilot などに貼って見てもらえる。
 
+かんたんな方法: Check-DisplayTimeout.ps1 を管理者で流す。
+  画面の案内どおりに設定アプリを操作して Enter を押していくだけで、下の 1~3 を全部やって判定まで出す。
+  結果は同じフォルダの「検証結果_画面タイムアウト.txt」にも残るので、それを Copilot に貼る。
+  最後は 046 を流した状態(画面のタイムアウトが「なし」)で終わる。
+
+手で確かめるとき:
+
 1. 管理者の PowerShell を開いて、下の1行を貼って Enter(画面の設定を一覧で出す道具を用意する)
 
 function Show-Video { $cur = $null; $rows = @(); foreach ($l in (powercfg /qh SCHEME_CURRENT 7516b95f-f776-4464-8c53-06167f40cc99)) { if ($l -match 'GUID:\s*([0-9a-fA-F-]{36})\s+\((.+)\)') { if ($cur -and $null -ne $cur.AC) { $rows += $cur }; $cur = [pscustomobject]@{ GUID = $Matches[1]; Name = $Matches[2]; AC = $null; DC = $null } } elseif ($cur -and $l -match '\bAC\b.*(0x[0-9a-fA-F]{8})') { $cur.AC = [Convert]::ToInt32($Matches[1], 16) } elseif ($cur -and $l -match '\bDC\b.*(0x[0-9a-fA-F]{8})') { $cur.DC = [Convert]::ToInt32($Matches[1], 16) } }; if ($cur -and $null -ne $cur.AC) { $rows += $cur }; $rows | Format-Table GUID, Name, AC, DC -AutoSize }
