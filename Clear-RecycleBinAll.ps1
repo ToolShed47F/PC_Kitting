@@ -30,10 +30,17 @@ if ($before -eq 0) {
 }
 
 Write-Host "ゴミ箱の中身: $before 件"
-try {
-    Clear-RecycleBin -Force -ErrorAction Stop
-} catch {
-    Write-Host "[NG] ゴミ箱を空にできませんでした: $($_.Exception.Message)" -ForegroundColor Red
+
+# Clear-RecycleBin はゴミ箱のないドライブ(CD ドライブなど)があると、空にできていてもエラーを出すので、
+# Windows の SHEmptyRecycleBin を直接呼ぶ。
+Add-Type -Namespace KittingRecycleBin -Name Native -MemberDefinition @'
+[DllImport("shell32.dll", CharSet = CharSet.Unicode)]
+public static extern int SHEmptyRecycleBin(IntPtr hwnd, string pszRootPath, uint dwFlags);
+'@
+# 1 = 確認を出さない, 2 = 進行状況を出さない, 4 = 音を出さない / ドライブ指定なし = すべてのドライブ
+$hr = [KittingRecycleBin.Native]::SHEmptyRecycleBin([IntPtr]::Zero, $null, 7)
+if ($hr -ne 0) {
+    Write-Host ("[NG] ゴミ箱を空にできませんでした(エラーコード 0x{0:X8})" -f $hr) -ForegroundColor Red
     exit 1
 }
 
