@@ -7,9 +7,6 @@
     ゴミ箱には入れずに、そのまま削除する(元に戻せない)。
     ダウンロードフォルダーの場所を変えている場合も、変えた先を見つけて消す。
 
-    このスクリプト自身がダウンロードフォルダーの中にある場合(Downloads\pckitting から実行したときなど)は、
-    実行中のフォルダーだけは残す。消すと実行中に自分自身を消すことになるため。
-
 .PARAMETER Path
     消すフォルダーを指定したいときだけ使う。省略するとダウンロードフォルダー。
 
@@ -35,15 +32,7 @@ if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Container)) {
 $Path = (Resolve-Path -LiteralPath $Path).ProviderPath.TrimEnd('\')
 Write-Host "対象: $Path"
 
-# このスクリプトが中にあれば、ダウンロードフォルダー直下のその入れ物フォルダーは残す
-$keep = $null
-$self = $PSScriptRoot.TrimEnd('\')
-if ($self -like "$Path\*") {
-    $keep = Join-Path $Path ($self.Substring($Path.Length + 1).Split('\')[0])
-    Write-Host "実行中のフォルダーは残します: $keep" -ForegroundColor Yellow
-}
-
-$items = @(Get-ChildItem -LiteralPath $Path -Force | Where-Object { $_.FullName -ne $keep })
+$items = @(Get-ChildItem -LiteralPath $Path -Force)
 if ($items.Count -eq 0) {
     Write-Host '消すものはありません。変更は不要です。' -ForegroundColor Green
     exit 0
