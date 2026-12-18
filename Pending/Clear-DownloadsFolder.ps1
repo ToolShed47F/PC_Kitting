@@ -33,7 +33,8 @@ if (-not $Path -or -not (Test-Path -LiteralPath $Path -PathType Container)) {
 $Path = (Resolve-Path -LiteralPath $Path).ProviderPath.TrimEnd('\')
 Write-Host "対象: $Path"
 
-$items = @(Get-ChildItem -LiteralPath $Path -Force)
+# desktop.ini は「ダウンロード」という表示名を持っている隠しファイル。消すとフォルダ名が「Downloads」と英語で出るようになるので残す
+$items = @(Get-ChildItem -LiteralPath $Path -Force | Where-Object { $_.Name -ne 'desktop.ini' })
 if ($items.Count -eq 0) {
     Write-Host '消すものはありません。変更は不要です。' -ForegroundColor Green
     exit 0
