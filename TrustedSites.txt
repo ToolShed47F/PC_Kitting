@@ -1,0 +1,12 @@
+﻿# Add-TrustedSites.ps1 で信頼済みサイトに追加するサイトの一覧
+# 1行に1つ書く。# で始まる行と空行は読まない。
+#
+# 書き方の例
+#   https://www.example.co.jp   … https のときだけ
+#   http://intra.example.local  … http のときだけ
+#   www.example.co.jp           … http も https も(頭に何も付けない)
+#   *.example.com               … example.com の下のサイト全部
+#   192.168.1.10                … IPアドレス(http も https も)
+#   http://192.168.1.10         … IPアドレス(http のときだけ)
+#   about:blank                 … about: で始まるもの
+

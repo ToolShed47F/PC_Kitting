@@ -1,0 +1,22 @@
+# DocuWorks 設定ファイルのサンプル
+#
+# 使い方:
+#   1. このファイルを同じフォルダに serial.txt という名前でコピーする
+#   2. 下の値を自分の環境に書き換える(「キー=値」の形式)
+#   3. Install-DocuWorks8.ps1 を実行すると serial.txt から読み込み、対話なしで入る
+#
+# 書式:
+#   - "キー=値" で書く。"#" で始まる行と空行は無視される。
+#   - 値の前後の空白と引用符("")は自動で除去される。
+#
+# 項目:
+#   Serial     : シリアル番号(英数字とハイフン)。空にするとトライアル版。
+#                DocuWorks 8 正規版は DW23-A2 で始まる。
+#   SourcePath : Setup.exe のあるフォルダ(共有フォルダ可)。
+#
+# 注意:
+#   - serial.txt には本物のシリアルを書くので、GitHub等の公開先には置かないこと。
+#   - serial.txt があると対話なしで実行する。値が不正だとエラーで止まる(手入力には戻らない)。
+
+Serial=DW23-A2XX-XXXX-XXXX-XXXX
+SourcePath=\\fileserver\soft\DocuWorks8

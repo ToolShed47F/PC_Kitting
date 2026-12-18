@@ -1,0 +1,3 @@
+﻿# タスクトレイで「常に表示」にするアプリの exe 名を1行に1つ書く(.exe は省略可)
+# 名前が分からないときは .\Set-TrayIconsAlwaysShow.ps1 -List で今の一覧を見る
+OneDrive.exe

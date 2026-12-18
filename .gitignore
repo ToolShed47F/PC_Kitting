@@ -1,0 +1,7 @@
+# 本物の設定(シリアル番号・ライセンスキー・プロダクトキー・社内の場所)はコミットしない。*.sample.txt だけ追跡する
+eset.txt
+office.txt
+serial.txt
+reportviewer.txt
+# インストールのログ(ライセンスキーが書かれることがある)
+log/
