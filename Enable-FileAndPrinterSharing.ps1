@@ -85,11 +85,13 @@ if ($targets.Count -eq 0) {
         try {
             # パブリックにも効く規則(Private, Public など)は、パブリックまで開かないようにプライベートだけにしてからオンにする
             $p = "$($r.Profile)"
+            $note = ''
             if ($p -eq 'Any' -or $p -match 'Public') {
                 Set-NetFirewallRule -Name $r.Name -Profile Private -ErrorAction Stop
+                $note = "($p → Private にしてから)"
             }
             Enable-NetFirewallRule -Name $r.Name -ErrorAction Stop
-            Write-Host "[OK] $($r.DisplayName)($($r.Profile))をオンにしました" -ForegroundColor Green
+            Write-Host "[OK] $($r.DisplayName)を$($note)オンにしました" -ForegroundColor Green
         } catch {
             Write-Host "[NG] $($r.DisplayName)をオンにできませんでした: $($_.Exception.Message)" -ForegroundColor Red
             $ng = $true
