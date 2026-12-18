@@ -5,6 +5,7 @@
 .DESCRIPTION
     実行したユーザーのダウンロードフォルダーの中のファイルとフォルダーを全部削除する。
     ゴミ箱には入れずに、そのまま削除する(元に戻せない)。
+    消す前に中身を一覧で出し、Y を入力したときだけ削除する。
     ダウンロードフォルダーの場所を変えている場合も、変えた先を見つけて消す。
 
 .PARAMETER Path
@@ -35,6 +36,19 @@ Write-Host "対象: $Path"
 $items = @(Get-ChildItem -LiteralPath $Path -Force)
 if ($items.Count -eq 0) {
     Write-Host '消すものはありません。変更は不要です。' -ForegroundColor Green
+    exit 0
+}
+
+Write-Host "`n--- 削除するもの($($items.Count) 件) ---"
+$items | Sort-Object { -not $_.PSIsContainer }, Name |
+    Select-Object @{ n = '名前'; e = { $_.Name } },
+                  @{ n = '種類'; e = { if ($_.PSIsContainer) { 'フォルダー' } else { 'ファイル' } } },
+                  @{ n = '更新日時'; e = { $_.LastWriteTime.ToString('yyyy/MM/dd HH:mm') } } |
+    Format-Table -AutoSize | Out-Host
+
+$answer = Read-Host 'ゴミ箱に入れずに削除します。元に戻せません。削除しますか？ (Y/N)'
+if ($answer -notmatch '^[yY]$') {
+    Write-Host '削除しませんでした。' -ForegroundColor Yellow
     exit 0
 }
 
