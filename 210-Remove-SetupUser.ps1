@@ -11,7 +11,7 @@
 
 .NOTES
     管理者として開いたPowerShellで実行すること。
-    削除するユーザー以外(025-New-KittingUsers.ps1 で作った管理者など)でログオンして実行すること。
+    削除するユーザー以外(103-New-KittingUsers.ps1 で作った管理者など)でログオンして実行すること。
 #>
 
 $SID_ADMINISTRATORS = 'S-1-5-32-544'
