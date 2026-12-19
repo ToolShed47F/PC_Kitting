@@ -11,7 +11,7 @@
     - 実行するステップは下の $Run に「番号」で並べる。順番は書いた順。
     - やらないステップは「0_流す手順を選ぶ.bat」で、上下キーとスペースでオフにできる(手順の選択.txt に残る)。
       行頭に # を付けてコメントアウトしても除外できる。
-    - 各ステップの成否はログ(kitting_段_日時.log)に残す。既定は失敗しても続行。
+    - 各ステップの成否はログ(log フォルダの kitting_段_日時.log)に残す。既定は失敗しても続行。
 
 .EXAMPLE
     .\Run-Kitting.ps1 -Phase 1     # 第1段
@@ -112,7 +112,9 @@ if (-not $ph.Admin -and $isAdmin) {
 }
 
 $here = $PSScriptRoot
-$log  = Join-Path $here ("kitting_{0}_{1:yyyyMMdd_HHmmss}.log" -f $Phase, (Get-Date))
+$logDir = Join-Path $here 'log'   # ログは log フォルダにまとめる(無ければ作る)
+if (-not (Test-Path -LiteralPath $logDir)) { New-Item -ItemType Directory -Path $logDir -Force | Out-Null }
+$log  = Join-Path $logDir ("kitting_{0}_{1:yyyyMMdd_HHmmss}.log" -f $Phase, (Get-Date))
 
 # ───────── 見た目のための関数 ─────────
 $RULE_W = 66   # 線の長さ(半角の文字数)
